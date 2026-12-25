@@ -29,7 +29,7 @@ small{font-size:14px}[hidden]{display:none!important}
 <script type="module">
 import{openCamera}from'./camera.js';
 import{clean,rank,check,limit}from'./match.js';
-const $=i=>document.getElementById(i),START=['물 주세요','아파요','가래 빼 주세요','화장실 가고 싶어요','추워요'],WANT=5,KEEP=30,REST=1000,TALK=6000;
+const $=i=>document.getElementById(i),START=['목이 말라요','아파요','가래 빼 주세요','화장실 가고 싶어요','추워요'],WANT=5,KEEP=30,REST=1000,TALK=6000;
 const sleep=t=>new Promise(r=>setTimeout(r,t));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const say=t=>new Promise(done=>{const s=self.speechSynthesis;if(!s)return done();s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.85;u.onend=u.onerror=done;s.speak(u);setTimeout(done,2500)});
@@ -70,7 +70,7 @@ const PAGE={
   },
   learn(b){
     const left=words().flatMap(w=>Array(Math.max(0,WANT-box.data[w].filter(x=>x.day===today()).length)).fill(w)).length;
-    b.append(el('h2','녹화'),el('p','단어를 듣고, 초록색으로 바뀌면 소리 없이 입모양으로 말합니다. 다 말하면 입을 편하게 둡니다. 되도록 앉아서, 관이나 줄이 입술을 가리지 않게 해 주세요. 다른 날, 다른 밝기에서도 녹화하면 더 잘 맞습니다.'));
+    b.append(el('h2','녹화'),el('p','단어를 듣고, 초록색으로 바뀌면 소리 없이 입모양으로 말합니다. 다 말하면 입을 편하게 둡니다. 되도록 앉아서 합니다. 콧줄이 입꼬리나 입 앞을 지나면 잘 안 맞습니다. 줄은 만지지 말고, 옮겨 붙이는 것은 간호사에게 부탁하세요. 다른 날, 다른 밝기에서도 녹화하면 더 잘 맞습니다.'));
     const g=el('button',left?'10개 녹화하기':'오늘 몫은 끝났어요 (더 하기)',{className:'go'});g.onclick=()=>run(async()=>{
       let stop=false,n=0,fail=0;const s=el('button','그만하기');s.dataset.stop='1';s.onclick=()=>{stop=true;s.textContent='이번 것만 하고 멈춥니다'};b.prepend(s);let prev='';
       while(n<10&&!stop){
