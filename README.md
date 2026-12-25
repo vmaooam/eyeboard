@@ -5,7 +5,8 @@
 - `index.html`: 말판 본체. 말과 그림은 모두 이 파일의 `V` 목록에 있습니다.
 - `eyeboard16.apk`: 안드로이드 설치 파일 (1.6, 안드로이드 7.0 이상)
 - `android/`: 설치 파일을 만드는 소스
-- `mouth/`: 입모양 학습 1단계, 카메라 확인 화면. 영상은 저장하거나 보내지 않습니다. `mouth/lib`은 MediaPipe(Apache-2.0)입니다.
+- `claude/make.py`: 글자판에 "문장 만들기"를 더한 클로드 시험판을 만든다 (claude.ai에서만 작동)
+- `mouth/`: 입모양 말 학습. `index.html`은 카메라 확인, `learn.html`은 단어장·녹화·시험·쓰기, `match.js`는 비교 계산. 기록은 그 기기의 브라우저 안에만 남습니다. 영상은 저장하거나 보내지 않습니다. `mouth/lib`은 MediaPipe(Apache-2.0)입니다.
 
 ## 설치
 

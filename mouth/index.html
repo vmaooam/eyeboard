@@ -13,9 +13,9 @@ h1{font-size:26px;margin:0}p{margin:0}
 button{font:inherit;font-weight:800;font-size:22px;border:0;border-radius:16px;min-height:64px;background:#c8102e;color:#fff;cursor:pointer}button:disabled{background:#8d8a88}
 table{border-collapse:collapse;width:100%}td{padding:7px 0;border-bottom:2px solid #efe9e2}td:last-child{text-align:right;font-weight:800}
 #verdict{background:#8fc7ff;border-radius:16px;padding:12px 14px;font-weight:800}#verdict:empty{display:none}
-small{font-size:14px}[hidden]{display:none!important}
+small{font-size:14px}a{color:#0b4fb3;font-weight:800;padding:10px 0}[hidden]{display:none!important}
 </style></head><body>
-<div id="view"><video id="cam" playsinline muted hidden></video><canvas id="draw"></canvas><div id="cue" hidden></div></div>
+<div id="view"><canvas id="draw"></canvas><div id="cue" hidden></div></div>
 <aside><h1>입모양 확인</h1>
 <p id="msg">카메라에 얼굴이 정면으로 크게 나오게 하고 시작을 누르세요. 카메라 사용을 물으면 허용을 누르세요.</p>
 <button id="go">카메라 켜기</button>
@@ -23,17 +23,15 @@ small{font-size:14px}[hidden]{display:none!important}
 <tr><td>입술을 찾은 비율</td><td id="found">-</td></tr><tr><td>1초에 읽은 횟수</td><td id="rate">-</td></tr>
 <tr><td>입 벌림</td><td id="open">-</td></tr><tr><td>입 너비</td><td id="wide">-</td></tr></tbody></table>
 <p id="verdict"></p>
-<small>영상은 저장하거나 보내지 않고 이 기기 안에서만 봅니다.</small></aside>
+<small>영상은 저장하거나 보내지 않고 이 기기 안에서만 봅니다.</small>
+<a href="learn.html">2단계: 단어장과 녹화로 가기</a></aside>
 <script type="module">
-const $=i=>document.getElementById(i),cam=$('cam'),cv=$('draw'),g=cv.getContext('2d');
-// 바깥 입술과 안쪽 입술의 점 번호
-const OUT=[61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185],IN=[78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191];
+import{openCamera}from'./camera.js';
+const $=i=>document.getElementById(i);
 const STEPS=[['입을 다물고 가만히',''],['아','아'],['우','우'],['이','이']],WAIT=1500,HOLD=2500;
 const mid=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]};
-// 눈 사이 거리로 나누어 카메라와의 거리가 달라도 같은 값이 나오게 한다
-const measure=(p,w,h)=>{const d=(a,b)=>Math.hypot((p[a].x-p[b].x)*w,(p[a].y-p[b].y)*h),e=d(33,263);return{open:d(13,14)/e,wide:d(61,291)/e}};
 // rows: 단계별 {n: 화면 수, v: [{open,wide}]} → 결과
-export const judge=(rows,fps)=>{
+const judge=(rows,fps)=>{
   const n=rows.reduce((a,r)=>a+r.n,0),k=rows.reduce((a,r)=>a+r.v.length,0),found=n?k/n:0;
   if(found<.9||rows.some(r=>r.v.length<5))return{ok:false,why:'입술을 자주 놓쳤습니다. 더 밝은 곳에서 얼굴을 정면으로 크게 비추고 다시 해보세요.',found};
   const c=rows.map(r=>({open:mid(r.v.map(x=>x.open)),wide:mid(r.v.map(x=>x.wide))}));
@@ -43,18 +41,11 @@ export const judge=(rows,fps)=>{
   const low=pairs.filter(p=>p.d<Math.max(.06,shake*3)).map(p=>p.t);
   return{ok:!low.length&&fps>=8,found,pairs,shake,why:low.length?`${low.join(', ')}가 잘 구분되지 않습니다. 입을 더 크게 움직여 다시 해보세요.`:fps<8?'입모양은 구분되지만 이 기기에서는 읽는 속도가 느립니다.':'아, 우, 이가 서로 다르게 보입니다. 다음 단계로 갈 수 있습니다.'};
 };
-let eye=null,times=[],hits=[],rec=null,last=-1;
-const loop=()=>{
-  requestAnimationFrame(loop);
-  if(cam.readyState<2||cam.currentTime===last)return;last=cam.currentTime;
-  const now=performance.now(),w=cam.videoWidth,h=cam.videoHeight,r=eye.detectForVideo(cam,now),p=r.faceLandmarks[0],m=p&&measure(p,w,h);
-  times.push(now);hits.push(!!p);while(times[0]<now-3000){times.shift();hits.shift()}
+let times=[],hits=[],rec=null;
+const each=({t,f})=>{
+  const m=f&&{open:f[0],wide:f[2]};
+  times.push(t);hits.push(!!m);while(times[0]<t-3000){times.shift();hits.shift()}
   if(rec){rec.n++;if(m)rec.v.push(m)}
-  // 거울처럼 좌우를 뒤집어 그린다
-  const D=self.devicePixelRatio||1,W=cv.clientWidth*D,H=cv.clientHeight*D;if(cv.width!==(W|0)||cv.height!==(H|0)){cv.width=W;cv.height=H}
-  const s=Math.min(W/w,H/h),ox=(W-w*s)/2,oy=(H-h*s)/2;
-  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.setTransform(-s,0,0,s,W-ox,oy);g.drawImage(cam,0,0,w,h);
-  if(p){g.lineWidth=3*D/s;g.lineJoin='round';[[OUT,'#ff2e4d'],[IN,'#ffe27a']].forEach(([a,c])=>{g.strokeStyle=c;g.beginPath();a.forEach((i,k)=>g[k?'lineTo':'moveTo'](p[i].x*w,p[i].y*h));g.closePath();g.stroke()})}
   $('found').textContent=Math.round(hits.filter(Boolean).length/hits.length*100)+'%';$('rate').textContent=fps().toFixed(0)+'번';
   $('open').textContent=m?Math.round(m.open*100):'-';$('wide').textContent=m?Math.round(m.wide*100):'-';
 };
@@ -73,20 +64,9 @@ const test=async()=>{
 };
 const start=async()=>{
   $('go').disabled=true;$('msg').textContent='준비 중입니다. 처음에는 14MB쯤 받아서 1분 정도 걸릴 수 있습니다.';
-  try{
-    if(!navigator.mediaDevices)throw{name:'NoCamera'};
-    cam.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});await cam.play();
-    if(!eye){
-      const{FaceLandmarker}=await import('./lib/vision_bundle.mjs');
-      eye=await FaceLandmarker.createFromOptions({wasmLoaderPath:'./lib/vision_wasm_internal.js',wasmBinaryPath:'./lib/vision_wasm_internal.wasm'},{baseOptions:{modelAssetPath:'./lib/face_landmarker.task',delegate:'CPU'},runningMode:'VIDEO',numFaces:1});
-    }
-    loop();$('msg').textContent='입술에 선이 따라다니는지 보고 시험을 시작하세요. 화면에 나오는 대로 입을 다물고, 아, 우, 이를 소리 없이 해보세요. 16초 걸립니다.';
-    $('go').textContent='시험 시작';$('go').onclick=test;
-  }catch(e){
-    console.error(e);
-    $('msg').textContent={NotAllowedError:'카메라가 막혀 있습니다. 주소창 왼쪽 아이콘을 눌러 카메라를 허용한 뒤 다시 누르세요.',NotFoundError:'카메라를 찾지 못했습니다.',NotReadableError:'다른 앱이 카메라를 쓰고 있습니다. 그 앱을 닫고 다시 누르세요.',NoCamera:'이 창에서는 카메라를 쓸 수 없습니다. 크롬이나 사파리에서 https 주소로 열어 주세요.'}[e&&e.name]||'준비하지 못했습니다. 인터넷을 확인하고 다시 누르세요.';
-    if(cam.srcObject)cam.srcObject.getTracks().forEach(t=>t.stop());
-  }
+  const why=await openCamera($('draw'),each);
+  $('msg').textContent=why||'입술에 선이 따라다니는지 보고 시험을 시작하세요. 화면에 나오는 대로 입을 다물고, 아, 우, 이를 소리 없이 해보세요. 16초 걸립니다.';
+  if(!why){$('go').textContent='시험 시작';$('go').onclick=test}
   $('go').disabled=false;
 };
 $('go').onclick=start;
