@@ -5,6 +5,19 @@ let eye=null,last=-1;
 const WHY={NotAllowedError:'카메라가 막혀 있습니다. 주소창 왼쪽 아이콘을 눌러 카메라를 허용한 뒤 다시 누르세요.',NotFoundError:'카메라를 찾지 못했습니다.',NotReadableError:'다른 앱이 카메라를 쓰고 있습니다. 그 앱을 닫고 다시 누르세요.',NoCamera:'이 창에서는 카메라를 쓸 수 없습니다. 크롬이나 사파리에서 https 주소로 열어 주세요.'};
 // 눈 사이 거리로 나누어 카메라와의 거리가 달라도 같은 값이 나오게 한다: 안쪽 벌림, 바깥 벌림, 너비, 안쪽 너비, 턱
 const measure=(p,w,h)=>{const d=(a,b)=>Math.hypot((p[a].x-p[b].x)*w,(p[a].y-p[b].y)*h),e=d(33,263);return[d(13,14),d(0,17),d(61,291),d(78,308),d(1,152)].map(v=>v/e)};
+// 얼굴이 돌아간 각도(도): 좌우는 두 눈, 위아래는 이마와 턱의 깊이 차이로 잰다
+export const turn=(p,w,h)=>{const a=(i,j)=>Math.atan2((p[j].z-p[i].z)*w,Math.hypot((p[j].x-p[i].x)*w,(p[j].y-p[i].y)*h))*180/Math.PI;return{side:a(33,263),tilt:a(10,152)}};
+// 녹화하기 좋은 자리인지 보고 고칠 점 하나를 알려준다. light: 얼굴의 밝기 0~255
+export const advice=(p,w,h,light)=>{
+  if(!p)return'얼굴이 안 보여요';
+  const x=p.map(q=>q.x),y=p.map(q=>q.y),size=(Math.max(...y)-Math.min(...y)),{side,tilt}=turn(p,w,h);
+  if(Math.min(...x)<0||Math.max(...x)>1||Math.min(...y)<0||Math.max(...y)>1)return'얼굴이 화면 밖으로 나갔어요';
+  if(size<.35)return'화면을 더 가까이 대 주세요';
+  if(Math.abs(side)>20)return'화면을 얼굴 정면으로 옮겨 주세요';
+  if(Math.abs(tilt)>25)return'화면 높이를 얼굴에 맞춰 주세요';
+  if(light<60)return'얼굴 쪽이 어두워요';
+  return'';
+};
 // 실패하면 화면에 보여줄 글을 돌려주고, 되면 빈 글을 돌려준다. each({t,f})는 화면마다 불린다
 export const openCamera=async(cv,each)=>{
   try{
@@ -18,7 +31,8 @@ export const openCamera=async(cv,each)=>{
     console.error(e);if(cam.srcObject)cam.srcObject.getTracks().forEach(t=>t.stop());
     return WHY[e&&e.name]||'준비하지 못했습니다. 인터넷을 확인하고 다시 누르세요.';
   }
-  const g=cv.getContext('2d');
+  const g=cv.getContext('2d'),tip=document.createElement('div'),dot=document.createElement('canvas'),k=dot.getContext('2d',{willReadFrequently:true});let next=0;
+  dot.width=dot.height=8;tip.style.cssText='position:absolute;left:0;right:0;top:0;padding:10px;text-align:center;font-weight:800;font-size:22px;background:#fff;color:#c8102e';cv.after(tip);
   const loop=()=>{
     requestAnimationFrame(loop);
     if(cam.readyState<2||cam.currentTime===last)return;last=cam.currentTime;
@@ -28,6 +42,11 @@ export const openCamera=async(cv,each)=>{
     const s=Math.min(W/w,H/h)||1;
     g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.setTransform(-s,0,0,s,W-(W-w*s)/2,(H-h*s)/2);g.drawImage(cam,0,0,w,h);
     if(p){g.lineWidth=3*D/s;g.lineJoin='round';[[OUT,'#ff2e4d'],[IN,'#ffe27a']].forEach(([a,c])=>{g.strokeStyle=c;g.beginPath();a.forEach((i,k)=>g[k?'lineTo':'moveTo'](p[i].x*w,p[i].y*h));g.closePath();g.stroke()})}
+    if(t>next){
+      next=t+400;let light=0;
+      if(p){const x=p.map(q=>q.x*w),y=p.map(q=>q.y*h),l=Math.min(...x),u=Math.min(...y);k.drawImage(cam,l,u,Math.max(...x)-l,Math.max(...y)-u,0,0,8,8);const d=k.getImageData(0,0,8,8).data;for(let i=0;i<256;i+=4)light+=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/64}
+      tip.textContent=advice(p,w,h,light);tip.hidden=!tip.textContent;
+    }
     each({t,f:p?measure(p,w,h):null});
   };
   loop();return'';
