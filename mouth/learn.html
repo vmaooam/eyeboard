@@ -28,8 +28,8 @@ small{font-size:14px}[hidden]{display:none!important}
 <div id="side"><p id="msg" aria-live="polite"></p><div id="body" style="display:contents"></div></div>
 <script type="module">
 import{openCamera}from'./camera.js';
-import{clean,rank,check}from'./match.js';
-const $=i=>document.getElementById(i),START=['물','아파요','가래','화장실','추워요'],WANT=5,KEEP=30,REST=1000,TALK=4000;
+import{clean,rank,check,limit}from'./match.js';
+const $=i=>document.getElementById(i),START=['물 주세요','아파요','가래 빼 주세요','화장실 가고 싶어요','추워요'],WANT=5,KEEP=30,REST=1000,TALK=6000;
 const sleep=t=>new Promise(r=>setTimeout(r,t));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const say=t=>new Promise(done=>{const s=self.speechSynthesis;if(!s)return done();s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.85;u.onend=u.onerror=done;s.speak(u);setTimeout(done,2500)});
@@ -44,7 +44,7 @@ const msg=t=>{$('msg').textContent=t||''};
 const words=()=>Object.keys(box.data),ready=()=>words().filter(w=>box.data[w].length>=3);
 
 let bag=null;
-// 한 번 말하기를 읽는다: 가만히 있는 1초, 말하는 4초
+// 한 번 말하기를 읽는다: 가만히 있는 1초, 말하는 6초
 const read=async t=>{
   $('cue').hidden=false;$('cue').className='';$('cue').textContent=(t?t+' · ':'')+'준비';
   await sleep(500);const rest=bag=[];await sleep(REST);
@@ -56,10 +56,10 @@ const lock=()=>document.querySelectorAll('nav button,#who,#body button').forEach
 
 const PAGE={
   words(b){
-    b.append(el('h2','단어장'),el('p','단어마다 5번씩 녹화하면 됩니다. 입모양과 길이가 서로 다른 말이 잘 구분됩니다.'));
+    b.append(el('h2','단어장'),el('p','한 글자보다 평소에 하시는 짧은 말 그대로가 좋습니다. 말마다 5번씩 녹화하고, 할 때마다 똑같이 말해 주세요.'));
     words().forEach(w=>{const d=el('div','',{className:'row'}),n=box.data[w].length;d.append(el('span',w),el('span',n+'번 녹화'));
       const x=el('button',sure===w?'정말 지우기':'지우기');x.onclick=()=>{if(sure===w){delete box.data[w];sure='';save();msg(w+'을(를) 지웠습니다.')}else sure=w;show()};d.append(x);b.append(d)});
-    const f=el('form','',{className:'row'}),i=el('input','',{id:'word',placeholder:'새 단어',maxLength:12,autocomplete:'off'});i.setAttribute('aria-label','새 단어');
+    const f=el('form','',{className:'row'}),i=el('input','',{id:'word',placeholder:'새로 넣을 말',maxLength:20,autocomplete:'off'});i.setAttribute('aria-label','새 단어');
     f.append(i,el('button','넣기'));f.onsubmit=e=>{e.preventDefault();const w=i.value.trim();if(!w)return;if(w in box.data){msg('이미 있는 단어입니다.');return}box.data[w]=[];save();msg('');show();$('word').focus()};b.append(f);
     const o=el('div','',{className:'row'}),out=el('button','다른 기기로 옮기기'),inn=el('button','옮겨 온 파일 열기'),file=el('input','',{type:'file',accept:'.json',hidden:true});
     out.onclick=()=>{const a=el('a','',{href:URL.createObjectURL(new Blob([JSON.stringify(box)],{type:'application/json'})),download:'입모양-'+(who==='mom'?'어머니':'연습')+'-'+today()+'.json'});a.click();msg('파일로 저장했습니다. 새 기기에서 이 파일을 열면 이어집니다.')};
@@ -70,7 +70,7 @@ const PAGE={
   },
   learn(b){
     const left=words().flatMap(w=>Array(Math.max(0,WANT-box.data[w].filter(x=>x.day===today()).length)).fill(w)).length;
-    b.append(el('h2','녹화'),el('p','단어를 듣고, 초록색으로 바뀌면 소리 없이 입모양으로 말합니다. 다 말하면 입을 편하게 둡니다. 단어를 번갈아 가며 한 번에 10개씩 합니다.'));
+    b.append(el('h2','녹화'),el('p','단어를 듣고, 초록색으로 바뀌면 소리 없이 입모양으로 말합니다. 다 말하면 입을 편하게 둡니다. 관이나 줄이 입술을 가리지 않게 하고, 얼굴 앞쪽을 밝게 해 주세요.'));
     const g=el('button',left?'10개 녹화하기':'오늘 몫은 끝났어요 (더 하기)',{className:'go'});g.onclick=()=>run(async()=>{
       let stop=false,n=0,fail=0;const s=el('button','그만하기');s.dataset.stop='1';s.onclick=()=>{stop=true;s.textContent='이번 것만 하고 멈춥니다'};b.prepend(s);let prev='';
       while(n<10&&!stop){
@@ -83,9 +83,13 @@ const PAGE={
       }
       msg(n+'개를 녹화했습니다. 잠시 쉬세요.');
     });b.append(g);
-    words().forEach(w=>{const n=box.data[w].length,d=el('div','',{className:'row'}),k=el('div','',{className:'bar'}),i=el('i','');i.style.width=Math.min(100,n/WANT*100)+'%';k.append(i);d.append(el('span',w),k,el('span',n+'번'));b.append(d)});
+    const c=ready().length>1?check(box.data):null;
+    words().forEach(w=>{const n=box.data[w].length,q=c&&c.per[w],d=el('div','',{className:'row'}),k=el('div','',{className:'bar'}),i=el('i','');i.style.width=Math.min(100,n/WANT*100)+'%';k.append(i);d.append(el('span',w),k,el('span',n+'번'+(q?` · ${q.n}번 중 ${q.ok}번 맞음`:'')));b.append(d)});
     const u=el('button','방금 녹화한 것 하나 지우기');u.disabled=!undo();u.onclick=()=>{const w=undo();if(w){box.data[w].pop();lastWord='';save();msg(w+'의 마지막 녹화를 지웠습니다.');show()}};b.append(u);
-    if(ready().length>1){const c=check(box.data);if(c.n>5)b.append(el('p',`지금까지 녹화한 것끼리 맞춰 보면 ${c.n}개 중 ${c.ok}개가 맞습니다${c.byDay?'(다른 날 기록과 비교)':''}.`),el('small',c.mix.length?'헷갈린 말: '+c.mix.slice(0,3).map(([k,v])=>k+' '+v+'번').join(', '):''))}
+    if(c&&c.n>5){
+      const low=Object.keys(c.per).filter(w=>c.per[w].ok/c.per[w].n<.8);
+      b.append(el('p',`녹화한 것끼리 맞춰 보면 ${c.n}번 중 ${c.ok}번이 맞습니다${c.byDay?'(다른 날 기록과 비교)':''}. ${low.length?'더 녹화하거나 다른 말로 바꿀 것: '+low.join(', '):'모두 잘 구분됩니다.'}`),el('small',c.mix.length?'헷갈린 말: '+c.mix.slice(0,3).map(([k,v])=>k+' '+v+'번').join(', '):''));
+    }
   },
   exam(b){
     b.append(el('h2','시험'),el('p','20번 말해서 몇 번 맞히는지 봅니다. 녹화한 날과 다른 날에 해야 믿을 만합니다. 시험한 것은 학습에 넣지 않습니다.'));
@@ -120,7 +124,7 @@ const PAGE={
       // 맞다고 고른 것은 다시 배운다
       box.data[q.word]=[...box.data[q.word],{...guess.r,day:today()}].slice(-KEEP);save();guess=null;msg('"'+q.word+'"');say(q.word);show()};b.append(p)});
       const x=el('button','다 아니에요');x.onclick=()=>{guess=null;msg('다시 말하거나 그림판을 써 주세요.');show()};b.append(x)}
-    g.onclick=()=>{guess=null;run(async()=>{msg('');const r=await read('');if(r.why){msg(r.why);return}guess={r,l:rank(r,Object.fromEntries(w.map(x=>[x,box.data[x]]))).slice(0,3)};msg('이 말인가요?')})};
+    g.onclick=()=>{guess=null;run(async()=>{msg('');const r=await read('');if(r.why){msg(r.why);return}const l=rank(r,Object.fromEntries(w.map(x=>[x,box.data[x]])));if(l[0].d>limit(box.data[l[0].word])){msg('배운 말과 많이 달라요. 다시 말하거나 그림판을 써 주세요.');return}guess={r,l:l.slice(0,3)};msg('이 말인가요?')})};
   }
 };
 let guess=null,lastWord='';
