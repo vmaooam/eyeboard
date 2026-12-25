@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>눈 신호 말판</title>
+<meta name="claude:search" content="말하기 어려운 사람과 가족이 함께 쓰는 한국어 그림 의사소통판(AAC). 큰 그림 여덟 칸에서 주제를 누르면 자세한 말이 나오고, 누르면 소리로 말해준다. 칸마다 색이 다른 큰 그림판 모양.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15120f);--ink:light-dark(#1b1613,#fff6ec);--soft:light-dark(#efe9e2,#352e28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 "Gothic A1","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;display:flex;flex-direction:column;min-height:520px;padding:10px 16px 14px;gap:10px}
+header{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+h1{font-size:24px;font-weight:800;margin:0;flex:1 1 auto}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:14px;min-height:48px;padding:8px 16px;background:var(--soft)}
+button:focus-visible{outline:4px solid #1769e0;outline-offset:2px}
+main{flex:1;min-height:0;display:flex}
+#grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
+#grid.eight{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-aspect-ratio:1/1){#grid.eight{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}#grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}}
+#grid button{background:var(--c);color:#1b1613;border-radius:22px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:clamp(20px,3.6vmin,38px);line-height:1.2}
+#grid svg{flex:1;min-height:0;width:100%;max-height:260px}
+#say{flex:1;border-radius:22px;background:var(--c);color:#1b1613;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;gap:8px}
+#say svg{flex:1;min-height:0;width:100%;max-height:340px}
+#say strong{font-size:clamp(36px,8vmin,84px);font-weight:800;line-height:1.15}
+#say p{margin:0;font-size:17px;background:#fff;border-radius:12px;padding:8px 14px;max-width:44em}
+#say p:empty{display:none}
+#say div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:760px}
+#say button{background:#fff;font-weight:800;font-size:19px;min-height:64px;padding:8px}
+#say #ok{background:#1b1613;color:#fff}
+small{font-size:14px}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1 id="ttl">무엇이 필요하세요?</h1>
+<button id="home" hidden>처음으로</button></header>
+<main><div id="grid"></div><section id="say" hidden><span id="pic" style="display:contents"></span><strong id="msg" aria-live="polite"></strong><p id="note"></p><div><button id="ok">맞아요</button><button id="again">다시 듣기</button><button id="no">아니에요</button></div></section></main>
+<small id="tip">그림을 누르면 소리로 말해줍니다. 숨쉬기 힘들어 보이거나 입술이 파래지면 화면을 쓰지 말고 바로 의료진이나 119를 부르세요.</small>
+<script>{
+const $=i=>document.getElementById(i),K='#1b1613',R='#d3122f',W='#fff',S='#f6c9a4',B='#2f6fd0';
+const svg=s=>`<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="${K}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
+const hair='#8d8a88';
+// 얼굴: 눈과 입만 바꿔 다시 쓴다
+const face=(m,x='',e='<path d="M38 47v3M62 47v3"/>')=>`<path d="M22 52C18 20 36 12 50 12s32 8 28 40" fill="${hair}"/><path d="M27 46c0-14 12-18 23-18s23 4 23 18v10c0 16-11 26-23 26S27 72 27 56z" fill="${S}"/>${e}${m}${x}`;
+const smile='<path d="M39 62q11 11 22 0"/>',flat='<path d="M41 66h18"/>',sad='<path d="M40 69q10-9 20 0"/>',open=`<ellipse cx="50" cy="66" rx="8" ry="7" fill="#8c1d2c"/>`;
+// 몸: 아픈 자리에 빨간 점
+const body=(...p)=>`<path d="M37 33h26q9 0 10 9l4 23h-9l-4-17v18l-3 29H52l-2-24-2 24H39l-3-29V48l-4 17h-9l4-23q1-9 10-9z" fill="${W}"/><circle cx="50" cy="18" r="12" fill="${S}"/>`+p.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7.5" fill="${R}" stroke="${W}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="12" stroke="${R}" stroke-width="2.5"/>`).join('');
+const bed=`<path d="M8 40v46M8 76h84M92 62v24"/><path d="M8 64h84v12H8z" fill="${W}"/>`;
+const cup=`<path d="M30 24h40l-6 62H36z" fill="${W}"/><path d="M33 46h34l-4 37H37z" fill="#66b5f0"/>`;
+const neck=x=>`<path d="M14 94c2-16 14-20 26-22V52h20v20c12 2 24 6 26 22z" fill="${W}"/><path d="M40 54h20v20q-10 8-20 0z" fill="${S}"/><path d="M29 32c0-28 42-28 42 0 0 18-10 28-21 28S29 50 29 32z" fill="${S}"/><path d="M29 30C28 4 72 4 71 30q-21-14-42 0z" fill="${hair}"/><path d="M42 35v2M58 35v2M44 48h12"/><path d="M40 70h20" stroke-width="5"/><circle cx="50" cy="70" r="6" fill="${B}"/>${x}`;
+const back='<circle cx="50" cy="50" r="36" fill="#fff"/><path d="M70 50H32M47 34L31 50l16 16" stroke-width="8"/>';
+const wave=(x,c)=>`<path d="M${x} 20q8 8 0 16t0 16" stroke="${c}" stroke-width="5"/>`;
+const V=[
+{n:'가래',c:'#ff9d8f',i:neck(`<path d="M56 70q24-4 24 10t14 10" stroke="${B}" stroke-width="5"/>`),t:[
+ ['가래 빼주세요',neck(`<path d="M56 70q24-4 24 10t14 10" stroke="${B}" stroke-width="5"/>`)],
+ ['숨이 차요',face(open,`<path d="M6 60h12M4 70h12M82 60h12M84 70h12" stroke="${B}" stroke-width="5"/>`),'바로 상태를 봐주세요. 절개관이 막혔을 수 있습니다. 의료진을 부르고, 집이라면 119에 전화하세요.'],
+ ['목 관이 불편해요',neck(`<circle cx="50" cy="70" r="14" stroke="${R}" stroke-width="5"/>`),'관을 직접 빼거나 막지 말고 의료진에게 알려주세요.'],
+ ['기침이 나요',face(open,`<path d="M74 66l18-8M76 73h19M74 80l18 8" stroke="${B}" stroke-width="5"/>`,'<path d="M34 46l8 4-8 3M66 46l-8 4 8 3"/>')],
+ ['간호사 불러주세요',`<path d="M20 94c0-20 14-24 30-24s30 4 30 24z" fill="${W}"/><circle cx="50" cy="48" r="20" fill="${S}"/><path d="M28 36l4-22h36l4 22q-22-9-44 0z" fill="${W}"/><path d="M50 17v12M44 23h12" stroke="${R}" stroke-width="5"/><path d="M43 47v2M57 47v2M44 57q6 5 12 0"/>`]]},
+{n:'아파요',c:'#ffc05c',i:face(sad,`<path d="M84 14l-8 12h10l-8 13" stroke="${R}" stroke-width="5"/>`,'<path d="M33 45l9 4M67 45l-9 4"/>'),t:[
+ ['머리가 아파요',body([50,14])],['가슴이 아파요',body([50,42]),'가슴 통증은 급한 상황일 수 있습니다. 바로 의료진에게 알리고, 집이라면 119에 전화하세요.'],['배가 아파요',body([50,59])],['허리가 아파요',body([39,57],[61,57])],['팔다리가 아파요',body([74,54],[42,82])]]},
+{n:'자세 바꿔주세요',c:'#8fc7ff',i:bed+`<circle cx="24" cy="54" r="9" fill="${S}"/><path d="M35 63q0-13 14-13h26q12 0 12 13z" fill="${B}"/>`,t:[
+ ['일으켜 주세요',bed+`<path d="M30 64V44q0-8 8-8t8 8v10h30q8 0 8 10z" fill="${B}"/><circle cx="38" cy="25" r="10" fill="${S}"/><path d="M68 42V14M59 23l9-10 9 10" stroke="${R}" stroke-width="5"/>`],
+ ['눕혀 주세요',bed+`<circle cx="24" cy="54" r="9" fill="${S}"/><path d="M35 63q0-13 14-13h26q12 0 12 13z" fill="${B}"/><path d="M60 10v28M51 29l9 10 9-10" stroke="${R}" stroke-width="5"/>`],
+ ['돌려 눕혀 주세요',bed+`<circle cx="24" cy="54" r="9" fill="${S}"/><path d="M35 63q0-13 14-13h26q12 0 12 13z" fill="${B}"/><path d="M36 36q18-28 40-6M78 16l-1 15-15-2" stroke="${R}" stroke-width="5"/>`]]},
+{n:'화장실',c:'#c9b3ff',i:`<path d="M26 12h34v32H26z" fill="${W}"/><path d="M22 46h56q0 24-22 28l4 18H32l2-18q-12-6-12-28z" fill="${W}"/><path d="M18 46h64" stroke-width="6"/><path d="M34 21h7"/>`,t:[
+ ['소변 볼래요',`<path d="M50 10q32 40 24 58-8 20-24 20t-24-20Q18 50 50 10z" fill="#ffe14d"/><path d="M38 64q2 11 12 12"/>`],
+ ['대변 볼래요',`<path d="M50 14q14 8 6 20 16 0 14 16 16 2 14 18 0 18-16 18H32q-16 0-16-18-2-16 14-18-2-14 10-16 12-4 10-20z" fill="#a86a3d"/>`],
+ ['속옷 갈아주세요',`<path d="M14 28h72v18q-24 4-26 32H40Q38 50 14 46z" fill="${W}"/><path d="M14 37h72"/>`],
+ ['씻고 싶어요',`<path d="M18 90V26q0-14 14-14t14 14"/><path d="M32 28h28l6 12H26z" fill="${W}"/><path d="M34 50v8M46 50v8M58 50v8M34 68v8M46 68v8M58 68v8" stroke="${B}" stroke-width="5"/><rect x="68" y="68" width="24" height="18" rx="6" fill="#ffb6cf"/>`],
+ ['입안 닦아주세요',`<path d="M12 60q18-22 38-10 20-12 38 10-14 26-38 26T12 60z" fill="#e0566c"/><path d="M26 60q24-9 48 0l-4 9q-20-6-40 0z" fill="${W}"/><path d="M50 44L82 12" stroke="${B}" stroke-width="7"/>`]]},
+{n:'배고파요',c:'#9fdc9a',i:`<path d="M10 50h80q0 34-28 36H38Q10 84 10 50z" fill="${W}"/><path d="M18 50q6-20 32-20t32 20z" fill="${W}"/><path d="M62 30L84 8M70 34L92 14" stroke-width="4"/>`,t:[
+ ['배고파요',body()+`<circle cx="50" cy="56" r="11" fill="${W}" stroke="${R}" stroke-dasharray="4 7"/>`,'입으로 드셔도 되는지 의료진에게 확인하세요.'],
+ ['목이 말라요',cup,'물을 드리기 전에, 입으로 삼켜도 되는지 의료진에게 확인하세요.'],
+ ['입이 말라요',`<path d="M10 52q20-24 40-10 20-14 40 10-14 28-40 28T10 52z" fill="#e0566c"/><path d="M10 52q40 14 80 0M34 40l3 9M64 40l-3 9M40 68l2 9M60 68l-2 9"/>`,'입안을 적셔 드려도 되는지 의료진에게 확인하세요.'],
+ ['속이 안 좋아요',face('<path d="M38 66q4-6 8 0t8 0 8 0"/>',`<path d="M88 14q-12 0-12 9t8 8 4-8" stroke="#2b7d3a" stroke-width="5"/>`,'<path d="M34 46l7 6M41 46l-7 6M59 46l7 6M66 46l-7 6"/>')],
+ ['약 주세요',`<g transform="rotate(-40 50 50)"><rect x="14" y="34" width="72" height="32" rx="16" fill="${W}"/><path d="M50 34H30a16 16 0 000 32h20z" fill="${R}"/></g>`,'정해진 약 시간과 용량을 확인하세요.']]},
+{n:'가족/휴식',c:'#ffabcf',i:`<path d="M8 90V70q0-14 14-14h12q14 0 14 14v20z" fill="${B}"/><path d="M52 90V70q0-14 14-14h12q14 0 14 14v20z" fill="#e9a21d"/><circle cx="28" cy="40" r="13" fill="${S}"/><circle cx="72" cy="40" r="13" fill="${S}"/><path d="M50 24c-12-9-8-16-4-16q3 0 4 4 1-4 4-4c4 0 8 7-4 16z" fill="${R}"/>`,t:[
+ ['가족이 보고 싶어요',`<path d="M8 90V70q0-14 14-14h12q14 0 14 14v20z" fill="${B}"/><path d="M52 90V70q0-14 14-14h12q14 0 14 14v20z" fill="#e9a21d"/><circle cx="28" cy="40" r="13" fill="${S}"/><circle cx="72" cy="40" r="13" fill="${S}"/><path d="M50 24c-12-9-8-16-4-16q3 0 4 4 1-4 4-4c4 0 8 7-4 16z" fill="${R}"/>`],
+ ['곁에 있어 주세요',`<path d="M6 40h22l22 12 22-12h22v28H76L56 82q-6 4-12 0L24 68H6z" fill="${S}"/><path d="M50 52L36 62q6 8 14 0l22 14M6 34v40M94 34v40"/>`],
+ ['졸려요, 잘래요',face('<path d="M45 67h10"/>',`<path d="M80 8h12L80 22h12" stroke="${B}" stroke-width="4.5"/>`,'<path d="M33 49q5 5 10 0M57 49q5 5 10 0"/>')],
+ ['텔레비전 켜 주세요',`<rect x="8" y="20" width="84" height="54" rx="6" fill="${K}"/><path d="M16 28h68v38H16z" fill="#66b5f0"/><path d="M43 38v18l16-9z" fill="${W}"/><path d="M32 88h36M50 74v14"/>`],
+ ['고마워요, 사랑해요',face(smile,`<path d="M85 34c-13-9-9-18-4-18q3 0 4 4 1-4 4-4c5 0 9 9-4 18z" fill="${R}"/>`,'<path d="M33 50q5-7 10 0M57 50q5-7 10 0"/>')]]},
+{n:'더워요',c:'#ffe27a',i:face(open,`<path d="M84 22q9 13 0 17-9-4 0-17zM14 34q9 13 0 17-9-4 0-17z" fill="#66b5f0"/>`)},
+{n:'추워요',c:'#a9ecf2',i:face('<path d="M38 66l4-3 4 4 4-4 4 4 4-4 4 3"/>',wave(10,B)+wave(88,B))}];
+
+let cat=null,last='';
+const talk=t=>{last=t;const s=self.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t.replace('/',', '));u.lang='ko-KR';u.rate=.85;const v=s.getVoices().find(v=>v.lang.startsWith('ko'));if(v)u.voice=v;s.speak(u)};
+if(!self.speechSynthesis)$('tip').prepend('이 창에서는 소리가 나지 않습니다. 크롬이나 사파리에서 열어 주세요. ');
+const cells=()=>cat?[...cat.t.map(([n,i])=>({n,i,c:cat.c})),{n:'뒤로 돌아가기',i:back,c:'#e6e0d8'}]:V;
+const draw=()=>{
+  $('say').hidden=true;$('grid').hidden=false;$('home').hidden=!cat;
+  $('ttl').textContent=cat?cat.n:'무엇이 필요하세요?';
+  $('grid').className=cat?'':'eight';
+  $('grid').innerHTML=cells().map((x,k)=>`<button data-k="${k}" style="--c:${x.c}">${svg(x.i)}<span>${x.n}</span></button>`).join('');
+};
+const pick=k=>{
+  if(!cat&&V[k].t){cat=V[k];draw();return}
+  if(cat&&k===cat.t.length){cat=null;draw();return}
+  const [n,i,note='']=cat?cat.t[k]:[V[k].n,V[k].i];
+  $('grid').hidden=true;$('home').hidden=false;$('say').hidden=false;$('say').style.setProperty('--c',(cat||V[k]).c);
+  $('ttl').textContent='이 말이 맞으세요?';$('pic').innerHTML=svg(i);$('msg').textContent=n;$('note').textContent=note;
+  talk(n);
+};
+const home=()=>{self.speechSynthesis?.cancel();cat=null;draw()};
+$('grid').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.k)};
+$('home').onclick=$('ok').onclick=home;$('no').onclick=draw;$('again').onclick=()=>talk(last);
+draw();
+}</script></body></html>
