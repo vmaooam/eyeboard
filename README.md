@@ -3,7 +3,7 @@
 말하기 어려운 분이 그림을 눌러 뜻을 전하는 한국어 의사소통판(AAC)입니다. 그림을 누르면 소리로 말해줍니다.
 
 - `index.html`: 말판 본체. 말과 그림은 모두 이 파일의 `V` 목록에 있습니다.
-- `eyeboard14.apk`: 안드로이드 설치 파일 (1.4, 안드로이드 7.0 이상)
+- `eyeboard15.apk`: 안드로이드 설치 파일 (1.5, 안드로이드 7.0 이상)
 - `android/`: 설치 파일을 만드는 소스
 
 ## 설치
@@ -11,8 +11,18 @@
 태블릿에서 바로 설치되지 않으면 USB 디버깅을 켜고 PC에서 설치합니다.
 
 ```bash
-adb install -r eyeboard14.apk
+adb install -r eyeboard15.apk
 ```
+
+## 말과 그림 고치기 (다시 설치하지 않음)
+
+앱은 열릴 때 공개 저장소 [eyeboard-page](https://github.com/vmaooam/eyeboard-page)의 `app.html`을 받아두고, 다음에 열 때 보여줍니다. 인터넷이 없으면 마지막으로 받은 말판을 씁니다.
+
+1. `index.html`을 고칩니다.
+2. `python3 android/make_assets.py`를 실행합니다.
+3. 만들어진 `android/assets/index.html`을 `eyeboard-page`의 `app.html`로 복사해 올립니다.
+
+앱 이름이나 `MainActivity.java`를 바꿀 때만 설치 파일을 새로 만듭니다.
 
 ## 설치 파일 만들기
 

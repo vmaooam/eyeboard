@@ -10,5 +10,5 @@ $BT/d8 --release --min-api 24 --lib $J --output out $(find out/c -name '*.class'
 (cd out && zip -q a.apk classes.dex)
 $BT/zipalign -f 4 out/a.apk out/b.apk
 [ -f key.jks ] || keytool -genkeypair -keystore key.jks -storepass eyeboard -alias k -keyalg RSA -keysize 2048 -validity 20000 -dname "CN=eyeboard"
-$BT/apksigner sign --ks key.jks --ks-pass pass:eyeboard --min-sdk-version 21 --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled false --out ../eyeboard14.apk out/b.apk
-rm -rf out ../eyeboard14.apk.idsig
+$BT/apksigner sign --ks key.jks --ks-pass pass:eyeboard --min-sdk-version 21 --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled false --out ../eyeboard15.apk out/b.apk
+rm -rf out ../eyeboard15.apk.idsig

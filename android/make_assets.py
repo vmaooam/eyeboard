@@ -17,6 +17,7 @@ s=s.replace('self.speechSynthesis?.cancel()','Native.stop()')
 i=s.index('<script>')+8;j=s.index('</script>')
 js=subprocess.run(['npx','--yes','esbuild@0.25.0','--target=chrome57','--charset=utf8'],input=s[i:j],text=True,capture_output=True,check=True).stdout
 s=s[:i]+js+s[j:]
+r('}\n</script>','  Native.ready();\n}\n</script>')
 assert 'speechSynthesis' not in s and 'http' not in s
 (d/'assets').mkdir(exist_ok=True)
 (d/'assets/index.html').write_text(s)
