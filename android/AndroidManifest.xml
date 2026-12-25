@@ -3,7 +3,7 @@
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="33"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
-  <application android:label="눈 신호 말판" android:icon="@drawable/icon" android:allowBackup="false" android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+  <application android:label="아이보드" android:icon="@drawable/icon" android:allowBackup="false" android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
     <activity android:name="kr.family.eyeboard.MainActivity" android:exported="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density|fontScale">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
