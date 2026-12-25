@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>눈 신호 말판</title>
-<meta name="claude:search" content="말하기 어려운 사람과 가족이 함께 쓰는 한국어 그림 의사소통판(AAC). 큰 그림 여덟 칸에서 주제를 누르면 자세한 말이 나오고, 누르면 소리로 말해준다. 칸마다 색이 다른 큰 그림판 모양.">
+<meta name="claude:search" content="말하기 어려운 사람과 가족이 함께 쓰는 한국어 그림 의사소통판(AAC). 큰 그림 여덟 칸에서 주제를 누르면 자세한 말이 나오고, 누르면 소리로 말해준다. 손글씨 메모장과 큰 한글 글자판도 있다. 칸마다 색이 다른 큰 그림판 모양.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#15120f);--ink:light-dark(#1b1613,#fff6ec);--soft:light-dark(#efe9e2,#352e28)}
@@ -28,12 +28,27 @@ main{flex:1;min-height:0;display:flex}
 #say button{background:#fff;font-weight:800;font-size:19px;min-height:64px;padding:8px}
 #say #ok{background:#1b1613;color:#fff}
 small{font-size:14px}
+header .go{font-weight:800;font-size:19px;min-height:52px;padding:8px 20px;color:#1b1613}
+#toMemo{background:#ffe27a}#toType{background:#8fc7ff}
+#memo{flex:1;background:#fff;border:3px solid #1b1613;border-radius:22px;overflow:hidden;position:relative}
+#pad{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#type{flex:1;display:flex;flex-direction:column}
+#out{flex:1 1 64px;min-height:64px;overflow-y:auto;background:var(--soft);border-radius:18px;padding:8px 18px;font-weight:800;font-size:7vmin;font-size:clamp(28px,7vmin,64px);line-height:1.25;word-break:break-all}
+#out::after{content:"";display:inline-block;width:4px;height:1em;margin-left:4px;vertical-align:-.12em;background:#c8102e}
+#hint{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0;flex:none}
+#hint button{background:#ffabcf;color:#1b1613;font-weight:800;font-size:18px;line-height:1.15;min-height:54px;padding:4px 8px}
+#keys{flex:4 1 0;display:flex;flex-direction:column;touch-action:none}
+#keys div{flex:1;display:flex;margin:0 -3px}
+#keys button{flex:1 1 0;margin:3px;padding:0;min-height:44px;border-radius:12px;color:#1b1613;font-weight:800;font-size:5vmin;font-size:clamp(22px,5vmin,44px);user-select:none;-webkit-user-select:none}
+#keys .c{background:#ffe27a}#keys .v{background:#8fc7ff}#keys .f{background:#e6e0d8;flex-grow:1.6;font-size:3.2vmin;font-size:clamp(15px,3.2vmin,28px)}
+#keys .sp{flex-grow:4}#keys .say{background:#1b1613;color:#fff;flex-grow:3}#keys .on{background:#1b1613;color:#fff}
+#keys button:active{filter:brightness(.8)}
 [hidden]{display:none!important}
 </style></head><body>
 <header><h1 id="ttl">무엇이 필요하세요?</h1>
-<button id="home" hidden>처음으로</button></header>
-<main><div id="grid"></div><section id="say" hidden><span id="pic" style="display:contents"></span><strong id="msg" aria-live="polite"></strong><p id="note"></p><div><button id="ok">맞아요</button><button id="again">다시 듣기</button><button id="no">아니에요</button></div></section></main>
-<small id="tip">그림을 누르면 소리로 말해줍니다. 숨쉬기 힘들어 보이거나 입술이 파래지면 화면을 쓰지 말고 바로 의료진이나 119를 부르세요. (말판 12월 25일 1번)</small>
+<button id="toMemo" class="go">글씨 쓰기</button><button id="toType" class="go">글자판</button><button id="undo" class="go" hidden>한 번 지우기</button><button id="wipe" class="go" hidden>모두 지우기</button><button id="home" class="go" hidden>처음으로</button></header>
+<main><div id="grid"></div><section id="say" hidden><span id="pic" style="display:contents"></span><strong id="msg" aria-live="polite"></strong><p id="note"></p><div><button id="ok">맞아요</button><button id="again">다시 듣기</button><button id="no">아니에요</button></div></section><section id="memo" hidden><canvas id="pad"></canvas></section><section id="type" hidden><div id="out" aria-live="polite"></div><div id="hint"></div><div id="keys"></div></section></main>
+<small id="tip">그림을 누르면 소리로 말해줍니다. 숨쉬기 힘들어 보이거나 입술이 파래지면 화면을 쓰지 말고 바로 의료진이나 119를 부르세요. (말판 12월 25일 2번)</small>
 <script>{
 const $=i=>document.getElementById(i),K='#1b1613',R='#d3122f',W='#fff',S='#f6c9a4',B='#2f6fd0';
 const svg=s=>`<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="${K}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
@@ -87,7 +102,7 @@ const talk=t=>{last=t;const s=self.speechSynthesis;if(!s)return;s.cancel();const
 if(!self.speechSynthesis)$('tip').prepend('이 창에서는 소리가 나지 않습니다. 크롬이나 사파리에서 열어 주세요. ');
 const cells=()=>cat?[...cat.t.map(([n,i])=>({n,i,c:cat.c})),{n:'뒤로 돌아가기',i:back,c:'#e6e0d8'}]:V;
 const draw=()=>{
-  $('say').hidden=true;$('grid').hidden=false;$('home').hidden=!cat;
+  $('say').hidden=$('memo').hidden=$('type').hidden=$('undo').hidden=$('wipe').hidden=true;$('grid').hidden=$('tip').hidden=false;$('home').hidden=!cat;$('toMemo').hidden=$('toType').hidden=!!cat;
   $('ttl').textContent=cat?cat.n:'무엇이 필요하세요?';
   $('grid').className=cat?'':'eight';
   $('grid').innerHTML=cells().map((x,k)=>`<button data-k="${k}" style="--c:${x.c}">${svg(x.i)}<span>${x.n}</span></button>`).join('');
@@ -96,12 +111,101 @@ const pick=k=>{
   if(!cat&&V[k].t){cat=V[k];draw();return}
   if(cat&&k===cat.t.length){cat=null;draw();return}
   const [n,i,note='']=cat?cat.t[k]:[V[k].n,V[k].i];
-  $('grid').hidden=true;$('home').hidden=false;$('say').hidden=false;$('say').style.setProperty('--c',(cat||V[k]).c);
+  $('grid').hidden=$('toMemo').hidden=$('toType').hidden=true;$('home').hidden=false;$('say').hidden=false;$('say').style.setProperty('--c',(cat||V[k]).c);
   $('ttl').textContent='이 말이 맞으세요?';$('pic').innerHTML=svg(i);$('msg').textContent=n;$('note').textContent=note;
   talk(n);
 };
 const home=()=>{self.speechSynthesis?.cancel();cat=null;draw()};
 $('grid').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.k)};
 $('home').onclick=$('ok').onclick=home;$('no').onclick=draw;$('again').onclick=()=>talk(last);
+
+// 메모장과 글자판이 함께 쓰는 화면 전환
+const tool=(id,title)=>{
+  $('grid').hidden=$('tip').hidden=$('toMemo').hidden=$('toType').hidden=true;
+  $(id).hidden=$('home').hidden=$('wipe').hidden=false;$('undo').hidden=id!=='memo';$('ttl').textContent=title;
+};
+
+// 메모장: 획을 모아두고 다시 그린다. hist에는 지우기 전 상태가 쌓여 되돌릴 수 있다
+const pad=$('pad'),pen=pad.getContext('2d'),live={};
+let lines=[],hist=[],usesPen=false;
+const line=q=>{
+  pen.beginPath();pen.moveTo(q[0][0],q[0][1]);
+  for(let i=1;i<q.length-1;i++)pen.quadraticCurveTo(q[i][0],q[i][1],(q[i][0]+q[i+1][0])/2,(q[i][1]+q[i+1][1])/2);
+  const e=q[q.length-1];pen.lineTo(e[0]+.01,e[1]);pen.stroke();
+};
+const paint=()=>{
+  const d=self.devicePixelRatio||1,w=pad.clientWidth,h=pad.clientHeight;if(!w)return;
+  if(pad.width!==Math.round(w*d)||pad.height!==Math.round(h*d)){pad.width=Math.round(w*d);pad.height=Math.round(h*d)}
+  pen.setTransform(d,0,0,d,0,0);pen.clearRect(0,0,w,h);pen.lineWidth=9;pen.lineCap=pen.lineJoin='round';pen.strokeStyle=K;
+  lines.forEach(line);
+};
+const at=e=>{const b=pad.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+pad.onpointerdown=e=>{
+  e.preventDefault();if(e.pointerType==='pen')usesPen=true;else if(usesPen&&e.pointerType==='touch')return;
+  hist.push(lines);live[e.pointerId]=[at(e)];lines=lines.concat([live[e.pointerId]]);try{pad.setPointerCapture(e.pointerId)}catch{}paint();
+};
+pad.onpointermove=e=>{const q=live[e.pointerId];if(q){q.push(at(e));paint()}};
+pad.onpointerup=pad.onpointercancel=e=>{delete live[e.pointerId]};
+addEventListener('resize',()=>{if(!$('memo').hidden)paint()});
+$('undo').onclick=()=>{if(hist.length){lines=hist.pop();paint()}};
+
+// 글자판: 누른 자모를 typed에 모으고, 보여줄 때 글자로 합친다
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',JONG=' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+const MIX={ㅗㅏ:'ㅘ',ㅗㅐ:'ㅙ',ㅗㅣ:'ㅚ',ㅜㅓ:'ㅝ',ㅜㅔ:'ㅞ',ㅜㅣ:'ㅟ',ㅡㅣ:'ㅢ',ㄱㅅ:'ㄳ',ㄴㅈ:'ㄵ',ㄴㅎ:'ㄶ',ㄹㄱ:'ㄺ',ㄹㅁ:'ㄻ',ㄹㅂ:'ㄼ',ㄹㅅ:'ㄽ',ㄹㅌ:'ㄾ',ㄹㅍ:'ㄿ',ㄹㅎ:'ㅀ',ㅂㅅ:'ㅄ'};
+const SPLIT={};Object.keys(MIX).forEach(k=>{SPLIT[MIX[k]]=k});
+const join=a=>{
+  let o='',c='',v='',f='';
+  const flush=()=>{o+=c&&v?String.fromCharCode(0xAC00+(CHO.indexOf(c)*21+JUNG.indexOf(v))*28+(f?JONG.indexOf(MIX[f]||f):0)):c+v;c=v=f=''};
+  for(const t of a){
+    if(CHO.includes(t)){
+      if(c&&v&&!f&&JONG.includes(t))f=t;
+      else if(f.length===1&&MIX[f+t])f+=t;
+      else{flush();c=t}
+    }else if(JUNG.includes(t)){
+      if(f){const n=f.slice(-1);f=f.slice(0,-1);flush();c=n;v=t}
+      else if(c&&!v)v=t;
+      else if(v&&MIX[v+t])v=MIX[v+t];
+      else{flush();v=t}
+    }else{flush();o+=t}
+  }
+  flush();return o;
+};
+const apart=t=>[...t].map(x=>{const n=x.charCodeAt(0)-0xAC00;if(n<0||n>11171)return x;const v=JUNG[Math.floor(n%588/28)],f=n%28?JONG[n%28]:'';return CHO[Math.floor(n/588)]+(SPLIT[v]||v)+(SPLIT[f]||f)}).join('');
+const first=t=>[...t].map(x=>{const n=x.charCodeAt(0)-0xAC00;return n<0||n>11171?x:CHO[Math.floor(n/588)]}).join('');
+// 추천할 말: 아래 목록 + 그림판의 말
+const WORDS=['네','아니요','괜찮아요','도와주세요','숨이 차요','물','싫어요','좋아요','고마워요','미안해요','잠깐만요','빨리요','천천히요','이리 와 주세요','언제 와요?','몇 시예요?','집에 가고 싶어요','전화해 주세요','밥 먹었어?','걱정하지 마','의사 선생님 불러주세요','불 켜 주세요','불 꺼 주세요','창문 열어 주세요','창문 닫아 주세요','이불 덮어 주세요','이불 걷어 주세요','안경 주세요','휴지 주세요','물수건 주세요','베개 높여 주세요','등 두드려 주세요','다리 주물러 주세요','무서워요','심심해요','답답해요','어지러워요','조용히 해 주세요','크게 말해 주세요','다시 말해 주세요','더워요','추워요'];
+V.forEach(x=>(x.t||[]).forEach(([n])=>{if(!WORDS.includes(n))WORDS.push(n)}));
+const LIST=WORDS.map(w=>{const t=w.replace(/ /g,'');return{w,a:apart(t),f:first(t)}});
+let typed=[],shift=false,lastKey='',lastAt=0;
+const find=q=>{const a=apart(q.replace(/ /g,''));return a?LIST.filter(x=>x.a.startsWith(a)||x.f.startsWith(a)):[]};
+const hints=()=>{
+  const t=join(typed);if(!t.trim())return LIST.slice(0,4).map(x=>({w:x.w,keep:''}));
+  let keep='',l=find(t);
+  if(!l.length){const i=t.lastIndexOf(' ')+1;keep=t.slice(0,i);l=i?find(t.slice(i)):[]}
+  return l.filter(x=>x.w!==t).slice(0,4).map(x=>({w:x.w,keep}));
+};
+const BIG={ㅂ:'ㅃ',ㅈ:'ㅉ',ㄷ:'ㄸ',ㄱ:'ㄲ',ㅅ:'ㅆ',ㅐ:'ㅒ',ㅔ:'ㅖ'},ROWS=['ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ','ㅁㄴㅇㄹㅎㅗㅓㅏㅣ','ㅋㅌㅊㅍㅠㅜㅡ'];
+const key=(k,c,t)=>`<button data-k="${k}" class="${c}">${t||k}</button>`;
+const board=()=>{
+  const row=r=>[...r].map(x=>{const k=shift&&BIG[x]||x;return key(k,CHO.includes(k)?'c':'v')}).join('');
+  $('keys').innerHTML=`<div>${row(ROWS[0])}</div><div>${row(ROWS[1])}</div><div>${key('shift','f'+(shift?' on':''),'쌍자음')}${row(ROWS[2])}${key('back','f','지우기')}</div><div>${key('?','f')}${key(' ','f sp','띄어쓰기')}${key('say','f say','말하기')}</div>`;
+};
+const text=()=>{
+  $('out').textContent=join(typed);$('out').scrollTop=1e6;
+  $('hint').innerHTML='';hints().forEach(h=>{const b=document.createElement('button');b.textContent=h.w;b.onclick=()=>{typed=[...(h.keep+h.w)];text()};$('hint').append(b)});
+};
+// 손이 떨려 두 번 눌리는 것을 막는다: 같은 글쇠는 0.35초, 다른 글쇠는 0.12초
+$('keys').onpointerdown=e=>{
+  const b=e.target.closest('button');if(!b)return;e.preventDefault();
+  const k=b.dataset.k,n=Date.now();if(n-lastAt<(k===lastKey?350:120))return;lastKey=k;lastAt=n;
+  if(k==='shift'){shift=!shift;board();return}
+  if(k==='say'){const t=join(typed).trim();if(t)talk(t);return}
+  if(k==='back')typed.pop();else typed.push(k);
+  if(shift){shift=false;board()}
+  text();
+};
+$('wipe').onclick=()=>{if($('type').hidden){if(lines.length){hist.push(lines);lines=[];paint()}}else{typed=[];text()}};
+$('toMemo').onclick=()=>{tool('memo','글씨 쓰기');paint()};
+$('toType').onclick=()=>{tool('type','글자판');shift=false;board();text()};
 draw();
 }</script></body></html>
