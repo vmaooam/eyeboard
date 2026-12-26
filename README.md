@@ -35,3 +35,5 @@ SDK=/path/to/sdk bash android/build.sh
 ```
 
 서명 키(`android/key.jks`)는 저장소에 넣지 않습니다. 키가 없으면 새로 만들어지며, 그 경우 기존 앱을 지우고 설치해야 합니다.
+
+블루투스 리모컨이나 키보드의 방향 버튼, 확인(Enter), 뒤로가기(Esc)로도 쓸 수 있습니다.

@@ -11,7 +11,7 @@ r('<button id="undo"','<button id="ai" class="go" hidden>문장 만들기</butto
 r('#toMemo,#toType{','#ai{background:#c9b3ff;color:#1b1613}#ai:disabled{opacity:.6}\n#toMemo,#toType{')
 r("$('undo').hidden=$('wipe').hidden=true;","$('ai').hidden=$('undo').hidden=$('wipe').hidden=true;")
 r("$('undo').hidden=id!=='memo';","$('undo').hidden=id!=='memo';$('ai').hidden=id!=='type'||!ask;")
-r("\ndraw();\n\n// 웹에서만","""
+r("\ndraw();\n\n// 리모컨:","""
 // 클로드에게 문장을 부탁한다. 급한 말은 짐작하면 위험하므로 보내지 않는다
 let ask=null;
 const URGENT=/숨|아프|아파|통증|가래|피나|피가|어지|쓰러|토할|119/;
@@ -36,5 +36,5 @@ $('ai').onclick=async()=>{
 if(self.claude&&claude.use)claude.use('sample').then(x=>{ask=x;if(!$('type').hidden)$('ai').hidden=!x});
 draw();
 
-// 웹에서만""")
+// 리모컨:""")
 print(s,end='')
