@@ -1,44 +1,111 @@
-# 아이보드
+# 아이보드 (EyeBoard)
 
-말하기 어려운 분이 그림을 눌러 뜻을 전하는 한국어 의사소통판(AAC)입니다. 그림을 누르면 소리로 말해줍니다.
+**목소리를 낼 수 없는 분이 그림, 리모컨, 입모양으로 뜻을 전하는 한국어 의사소통판(AAC)입니다.** 고른 말은 소리로 나옵니다.
 
-- `index.html`: 말판 본체. 말과 그림은 모두 이 파일의 `V` 목록에 있습니다.
-- `eyeboard16.apk`: 안드로이드 설치 파일 (1.6, 안드로이드 7.0 이상)
-- `android/`: 설치 파일을 만드는 소스
-- `claude/make.py`: 글자판에 "문장 만들기"를 더한 클로드 시험판을 만든다 (claude.ai에서만 작동)
-- `mouth/`: 입모양 말 학습. `index.html`은 카메라 확인, `learn.html`은 단어장·녹화·시험·쓰기, `match.js`는 비교 계산. 기록은 그 기기의 브라우저 안에만 남습니다. 영상은 저장하거나 보내지 않습니다. `mouth/lib`은 MediaPipe(Apache-2.0)입니다.
+- **그림판 바로 쓰기**: https://maooam.com/eye
+- **입모양 말 학습**: https://maooam.com/mouse/
+- 설치 없이 웹에서 쓸 수 있고, 안드로이드 태블릿용 앱도 있습니다.
 
-## 설치
+> **응급 호출 장치가 아닙니다.** 소리는 태블릿 주변까지만 들립니다. 호출벨을 늘 곁에 두고, 숨쉬기 힘들어 보이면 바로 의료진이나 119를 부르세요. 의료기기가 아니며 치료나 진단을 대신하지 않습니다.
 
-태블릿에서 바로 설치되지 않으면 USB 디버깅을 켜고 PC에서 설치합니다.
+## 왜 만들었나
 
-```bash
-adb install -r eyeboard16.apk
+파킨슨 증후군으로 손이 떨리고, 기관절개를 해서 목소리를 낼 수 없는 가족을 위해 만들기 시작했습니다. 손글씨는 어렵지만 텔레비전 리모컨은 쓰실 수 있었고, 메뉴 안으로 여러 번 들어가는 화면은 어려워하셨습니다. 그래서 이렇게 정했습니다.
+
+- 말은 적게, 칸은 크게. 한 번이나 두 번 만에 말합니다.
+- 손이 떨려 두 번 눌린 것은 한 번으로 봅니다.
+- 화면을 못 누르셔도 리모컨이나 버튼 하나로 씁니다.
+- 틀릴 수 있는 것은 반드시 "맞습니까?"라고 묻고, 확인한 뒤에만 소리를 냅니다.
+
+비슷한 상황에 계신 분과 가족에게도 도움이 되면 좋겠습니다. 할 수 있는 동작은 사람마다 다르니, 언어재활사나 의료진이 계시면 어떤 방법이 맞을지 함께 정하세요.
+
+| 할 수 있는 것 | 써 볼 방법 |
+|---|---|
+| 화면을 누를 수 있음 | 그림판, 글자판 |
+| 리모컨을 쓸 수 있음 | 그림판에 리모컨, 또는 채널처럼 보기 |
+| 버튼 하나만 누를 수 있음 | 버튼 하나로 고르기 |
+| 고개나 눈으로 대답할 수 있음 | 종이판을 짚으며 묻기 |
+| 입모양을 움직일 수 있음 | 입모양 말 학습 (시험 중) |
+
+## 스토리보드
+
+### 1. 그림을 눌러 말하기
+
+"배가 많이 아파요"라고 말하는 순서입니다.
+
+| ① 아파요를 누름 | ② 배를 누름 | ③ 많이를 누름 | ④ 소리가 나고 다시 확인 |
+| --- | --- | --- | --- |
+| <img src="docs/board-1.png" width="260" alt="첫 화면"> | <img src="docs/board-2.png" width="260" alt="아픈 곳 고르기"> | <img src="docs/board-3.png" width="260" alt="아픈 정도 고르기"> | <img src="docs/board-4.png" width="260" alt="확인 화면"> |
+
+**검은 테두리와 스피커**가 있는 칸은 누르면 바로 소리가 나고, **검은 화살표 띠**가 있는 칸은 안으로 들어갑니다.
+
+### 2. 급할 때 부르기
+
+| ① 숨이 차요를 누름 | ② 멈출 때까지 소리로 부름 |
+| --- | --- |
+| <img src="docs/board-1.png" width="260" alt="첫 화면"> | <img src="docs/call.png" width="260" alt="부르고 있는 화면"> |
+
+### 3. 텔레비전 채널처럼 고르기
+
+메뉴가 어려운 분을 위한 화면입니다. 리모컨의 위아래로 넘기고 확인을 누릅니다.
+
+| ① 한 번에 하나만 보임 | ② 아래 버튼으로 넘김 | ③ 확인을 누르면 말함 |
+| --- | --- | --- |
+| <img src="docs/channel-1.png" width="260" alt="채널 첫 화면"> | <img src="docs/channel-2.png" width="260" alt="목이 말라요 채널"> | <img src="docs/channel-3.png" width="260" alt="말한 뒤 화면"> |
+
+### 4. 입모양으로 말하기 (시험 중)
+
+미리 녹화해 둔 본인의 입모양과 비교합니다. 소리를 전혀 내지 못해도 됩니다. 아무 말이나 알아듣는 것이 아니라 **녹화해 둔 말 중에서** 찾습니다. 얼굴은 설명용 그림입니다.
+
+| ① 확인을 누름 | ② 입모양으로 말함 | ③ 맞는 말을 고름 | ④ 고른 말이 소리로 나옴 |
+| --- | --- | --- | --- |
+| <img src="docs/mouth-1.png" width="260" alt="시작 화면"> | <img src="docs/mouth-2.png" width="260" alt="말하는 중"> | <img src="docs/mouth-3.png" width="260" alt="후보 화면"> | <img src="docs/mouth-4.png" width="260" alt="말한 뒤 화면"> |
+
+### 5. 그 밖의 화면
+
+| 글자판 | 리모컨 연습 | 설정 (가족용) |
+| --- | --- | --- |
+| <img src="docs/keyboard.png" width="260" alt="글자판"> | <img src="docs/drill.png" width="260" alt="리모컨 연습"> | <img src="docs/settings.png" width="260" alt="설정"> |
+
+## 지금 어디까지 왔나
+
+2026년 12월 26일 기준입니다. 확인은 대부분 컴퓨터 브라우저에서 했습니다.
+
+| 기능 | 상태 | 확인한 것 |
+|---|---|---|
+| 그림판, 글자판, 글씨 쓰기 | 쓸 수 있음 | 브라우저, 안드로이드 태블릿(이전 버전) |
+| 아픈 정도, 급할 때 부르기, 우리 집 말, 종이판 | 쓸 수 있음 | 브라우저 (종이 인쇄는 아직) |
+| 리모컨, 채널처럼 보기, 버튼 하나로 고르기 | 쓸 수 있음 | 키보드로 확인. **실제 블루투스 리모컨은 아직** |
+| 입모양 말 학습 | **시험 중** | 컴퓨터로 만든 입 움직임으로만 확인. **실제 사람 정확도는 모름** |
+| 카메라 고르기 | 시험 중 | 가짜 카메라로 확인. 실제 외부 카메라는 아직 |
+| 클로드로 문장 만들기 | 시험판 | claude.ai 안에서만 작동 |
+
+### 진행 중
+
+- [ ] 가족이 먼저 소리 없이 5개 말을 녹화하고 20번 시험하기
+- [ ] 새 태블릿과 블루투스 리모컨에서 모든 버튼 확인하기
+- [ ] 어머니가 쓰시기 편한 화면 정하기: 그림판과 채널처럼 보기
+
+### 다음에 할 일
+
+- [ ] 입모양 말하기를 앱에 넣기 (지금은 웹에서만 됩니다)
+- [ ] 리모컨의 음성 버튼을 누르면 바로 입모양 말하기 시작하기
+- [ ] 앱에서 글을 쓰다 다른 앱에 다녀와도 글이 남게 하기
+- [ ] 급할 때 가족 휴대전화로 알리기
+- [ ] 저장소를 하나로 합치기: 앱이 이 저장소에서 말판을 받게 바꾸고 새 태블릿에 설치한 뒤 `eyeboard-page`를 닫기
+- [ ] 입모양 시험 점수를 보고, 낮으면 다른 방식(미리 배운 모델) 견주어 보기
+
+음성 버튼까지 되면 이렇게 이어집니다.
+
+```mermaid
+flowchart LR
+  A[리모컨 음성 버튼] --> B[입모양으로 말함]
+  B --> C{이 말이 맞습니까?}
+  C -->|맞음| D[소리로 말함]
+  C -->|아님| E[비슷한 말에서 고름]
+  E --> D
+  C -->|못 읽음| B
 ```
-
-## 말과 그림 고치기 (다시 설치하지 않음)
-
-앱은 열릴 때 공개 저장소 [eyeboard-page](https://github.com/vmaooam/eyeboard-page)의 `app.html`을 받아두고, 다음에 열 때 보여줍니다. 인터넷이 없으면 마지막으로 받은 말판을 씁니다.
-
-1. `index.html`을 고칩니다.
-2. `python3 android/make_assets.py`를 실행합니다.
-3. 만들어진 `android/assets/index.html`을 `eyeboard-page`의 `app.html`로 복사해 올립니다.
-
-앱 이름이나 `MainActivity.java`를 바꿀 때만 설치 파일을 새로 만듭니다.
-
-## 설치 파일 만들기
-
-JDK, Python 3, Node.js, 안드로이드 SDK(build-tools 35, platform 35)가 필요합니다. SDK 폴더 안의 위치는 `android/build.sh`를 보세요.
-
-```bash
-SDK=/path/to/sdk bash android/build.sh
-```
-
-서명 키(`android/key.jks`)는 저장소에 넣지 않습니다. 키가 없으면 새로 만들어지며, 그 경우 기존 앱을 지우고 설치해야 합니다.
-
-## 칸 구분
-
-검은 테두리에 스피커가 있는 칸은 누르면 바로 소리가 나고, 오른쪽에 검은 화살표 띠가 있는 칸은 안으로 들어갑니다.
 
 ## 리모컨과 설정
 
@@ -53,3 +120,53 @@ SDK=/path/to/sdk bash android/build.sh
 - **종이판 인쇄** (웹에서만): 태블릿이 꺼졌을 때 쓸 두 장짜리 판입니다.
 
 "숨이 차요"와 "가슴이 아파요"는 누르자마자, "간호사 불러주세요"는 맞다고 하면 멈출 때까지 소리로 부릅니다. 기기 소리가 들리는 곳까지만 닿으므로 호출벨을 대신하지 못합니다.
+
+## 개인정보
+
+- 영상은 저장하거나 보내지 않습니다. 입술 움직임을 잰 숫자만 그 기기의 브라우저에 남습니다. 마이크는 쓰지 않습니다.
+- 설정과 우리 집 말도 그 기기에만 남습니다.
+- 기록은 주소마다 따로 저장됩니다. 다른 기기나 주소로 옮길 때는 입모양 말 학습의 "다른 기기로 옮기기"를 씁니다.
+- 공개 저장소이므로 실명, 전화번호, 병원 이름은 넣지 않습니다.
+
+## 개발 안내
+
+- `index.html`: 말판 본체. 말과 그림은 모두 이 파일의 `V` 목록에 있습니다.
+- `eyeboard16.apk`: 안드로이드 설치 파일 (1.6, 안드로이드 7.0 이상)
+- `android/`: 설치 파일을 만드는 소스
+- `claude/make.py`: 글자판에 "문장 만들기"를 더한 클로드 시험판을 만든다 (claude.ai에서만 작동)
+- `mouth/`: 입모양 말 학습. `index.html`은 카메라 확인, `learn.html`은 단어장·녹화·시험·쓰기, `match.js`는 비교 계산. 기록은 그 기기의 브라우저 안에만 남습니다. 영상은 저장하거나 보내지 않습니다. `mouth/lib`은 MediaPipe(Apache-2.0)입니다.
+- `docs/`: 이 문서에 쓰는 화면 그림
+
+입모양을 배우는 순서, 콧줄이 있을 때, 참고한 논문은 [mouth/README.md](mouth/README.md)에 있습니다.
+
+### 설치
+
+태블릿에서 바로 설치되지 않으면 USB 디버깅을 켜고 PC에서 설치합니다.
+
+```bash
+adb install -r eyeboard16.apk
+```
+
+### 말과 그림 고치기 (다시 설치하지 않음)
+
+앱은 열릴 때 공개 저장소 [eyeboard-page](https://github.com/vmaooam/eyeboard-page)의 `app.html`을 받아두고, 다음에 열 때 보여줍니다. 인터넷이 없으면 마지막으로 받은 말판을 씁니다.
+
+1. `index.html`을 고칩니다.
+2. `python3 android/make_assets.py`를 실행합니다.
+3. 만들어진 `android/assets/index.html`을 `eyeboard-page`의 `app.html`로 복사해 올립니다.
+
+앱 이름이나 `MainActivity.java`를 바꿀 때만 설치 파일을 새로 만듭니다.
+
+### 설치 파일 만들기
+
+JDK, Python 3, Node.js, 안드로이드 SDK(build-tools 35, platform 35)가 필요합니다. SDK 폴더 안의 위치는 `android/build.sh`를 보세요.
+
+```bash
+SDK=/path/to/sdk bash android/build.sh
+```
+
+서명 키(`android/key.jks`)는 저장소에 넣지 않습니다. 키가 없으면 새로 만들어지며, 그 경우 기존 앱을 지우고 설치해야 합니다.
+
+## English summary
+
+EyeBoard is a Korean AAC (augmentative and alternative communication) board for people who cannot speak, started for a family member with parkinsonism and a tracheostomy. It offers large picture buttons, TV-remote and single-switch control, a Hangul keyboard, and an experimental on-device lip reader that matches a small set of phrases against the user's own recordings and speaks only after confirmation. Lip-reading accuracy with real users has not been measured yet. It is not a medical device or an emergency call system.
