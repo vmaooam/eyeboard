@@ -26,18 +26,20 @@ export const clean=(rest,talk)=>{
   return{seq,dur:+dur.toFixed(2)};
 };
 
-// 빠르고 느린 차이를 맞춰 가며 두 기록의 거리를 잰다 (DTW)
+// 빠르고 느린 차이를 맞춰 가며 두 기록의 거리를 잰다 (DTW).
+// 입을 작게 움직인 날도 알아보도록 크기를 맞춘 뒤 모양을 견주고, 크기와 길이의 차이는 조금만 더한다
+const power=x=>Math.sqrt(x.seq.flat().reduce((a,v)=>a+v*v,0)/FRAMES)||1;
 export const gap=(x,y)=>{
-  const n=FRAMES,band=6;let prev=Array(n+1).fill(Infinity);prev[0]=0;
+  const n=FRAMES,band=6,p=power(x),q=power(y);let prev=Array(n+1).fill(Infinity);prev[0]=0;
   for(let i=1;i<=n;i++){
     const cur=Array(n+1).fill(Infinity);
     for(let j=Math.max(1,i-band);j<=Math.min(n,i+band);j++){
-      const a=x.seq[i-1],b=y.seq[j-1];let d=0;for(let c=0;c<a.length;c++)d+=(a[c]-b[c])**2;
+      const a=x.seq[i-1],b=y.seq[j-1];let d=0;for(let c=0;c<a.length;c++)d+=(a[c]/p-b[c]/q)**2;
       cur[j]=Math.sqrt(d)+Math.min(prev[j-1],prev[j],cur[j-1]);
     }
     prev=cur;
   }
-  return prev[n]/n+.03*Math.abs(Math.log(x.dur/y.dur));
+  return prev[n]/n+.15*Math.abs(Math.log(x.dur/y.dur))+.05*Math.abs(Math.log(p/q));
 };
 
 // 가장 가까운 두 기록까지의 평균 거리
@@ -46,8 +48,8 @@ const near=(one,list)=>{const d=list.map(x=>gap(one,x)).sort((a,b)=>a-b);return(
 // data: {단어: [기록]} → 가까운 순서 [{word, d}]
 export const rank=(one,data)=>Object.keys(data).filter(w=>data[w].length>1).map(word=>({word,d:near(one,data[word])})).sort((a,b)=>a.d-b.d);
 
-// 배운 말로 볼 수 있는 가장 먼 거리: 그 말의 기록끼리 벌어진 정도보다 조금 넉넉하게. 기록이 셋은 있어야 한다
-export const limit=list=>1.15*Math.max(...list.map(x=>near(x,list.filter(y=>y!==x))));
+// 배운 말로 볼 수 있는 가장 먼 거리: 그 말의 기록끼리 벌어진 정도보다 넉넉하게. 매번 똑같이 말하기는 어렵고, 어차피 확인을 눌러야 소리가 난다. 기록이 셋은 있어야 한다
+export const limit=list=>1.5*Math.max(...list.map(x=>near(x,list.filter(y=>y!==x))));
 
 // 모아둔 기록을 하나씩 빼고 맞혀 본다. 여러 날 녹화했으면 같은 날 기록은 모두 빼서 더 엄하게 본다
 export const check=data=>{
