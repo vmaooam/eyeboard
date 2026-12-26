@@ -21,11 +21,27 @@ export const advice=(p,w,h,light)=>{
   if(Math.abs(side)>20)return`고개가 ${side<0?'오른쪽':'왼쪽'}으로 돌아갔어요. 화면을 얼굴 앞으로 옮겨 주세요`;
   return'';
 };
+// 연결된 카메라 [{id,name,on}]. 이름은 카메라를 켠 뒤에 나온다
+export const cameras=async()=>{const now=cam.srcObject?.getVideoTracks()[0]?.getSettings().deviceId;return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput').map((d,i)=>({id:d.deviceId,name:d.label||'카메라 '+(i+1),on:d.deviceId===now}))};
+const open=async v=>{
+  cam.srcObject?.getTracks().forEach(t=>t.stop());
+  const s=await navigator.mediaDevices.getUserMedia({video:{...v,width:{ideal:640},height:{ideal:480}},audio:false});
+  // 쓰는 도중 외부 카메라 선이 빠지면 앞 카메라로 돌아온다
+  s.getVideoTracks()[0].onended=()=>connect().catch(console.error);
+  cam.srcObject=s;await cam.play();
+};
+// 앞 카메라를 켜고, 전에 고른 카메라가 연결돼 있으면 그것으로 바꾼다. 번호는 바뀔 수 있어 이름으로 기억한다
+const connect=async()=>{
+  await open({facingMode:'user'});let name='';try{name=localStorage['mouth-cam']}catch{}
+  const c=name&&(await cameras()).find(x=>x.name===name&&!x.on);
+  if(c)try{await open({deviceId:{exact:c.id}})}catch{await open({facingMode:'user'})}
+};
+export const useCamera=async({id,name})=>{try{await open({deviceId:{exact:id}});localStorage['mouth-cam']=name}catch(e){await connect();throw e}};
 // 실패하면 화면에 보여줄 글을 돌려주고, 되면 빈 글을 돌려준다. each({t,f,hint})는 화면마다 불린다
 export const openCamera=async(cv,each)=>{
   try{
     if(!navigator.mediaDevices)throw{name:'NoCamera'};
-    cam.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});await cam.play();
+    await connect();
     if(!eye){
       const at=f=>new URL('./lib/'+f,import.meta.url).href,{FaceLandmarker}=await import('./lib/vision_bundle.mjs');
       eye=await FaceLandmarker.createFromOptions({wasmLoaderPath:at('vision_wasm_internal.js'),wasmBinaryPath:at('vision_wasm_internal.wasm')},{baseOptions:{modelAssetPath:at('face_landmarker.task'),delegate:'CPU'},runningMode:'VIDEO',numFaces:1});

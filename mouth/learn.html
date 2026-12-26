@@ -33,7 +33,7 @@ small{font-size:14px}[hidden]{display:none!important}
 <div id="view"><canvas id="draw"></canvas><button id="on" class="go">카메라 켜기</button><div id="cue" hidden></div></div>
 <div id="side"><p id="msg" aria-live="polite"></p><div id="body" style="display:contents"></div></div>
 <script type="module">
-import{openCamera}from'./camera.js';
+import{openCamera,cameras,useCamera}from'./camera.js';
 import{clean,rank,check,limit}from'./match.js';
 const $=i=>document.getElementById(i),START=['목이 말라요','아파요','가래 빼 주세요','화장실 가고 싶어요','간호사 불러 주세요'],WANT=5,KEEP=30,REST=1000,TALK=6000;
 const sleep=t=>new Promise(r=>setTimeout(r,t));
@@ -83,6 +83,11 @@ const PAGE={
     file.onchange=async()=>{try{const n=JSON.parse(await file.files[0].text()),good=n&&n.data&&!Array.isArray(n.data)&&Object.values(n.data).every(l=>Array.isArray(l)&&l.every(x=>Array.isArray(x.seq)&&x.seq.length===24&&x.seq.every(v=>Array.isArray(v)&&v.length===5&&v.every(Number.isFinite))&&x.dur>0));if(!good)throw 0;
       for(const w in n.data){const had=new Set((box.data[w]||[]).map(x=>JSON.stringify(x)));box.data[w]=(box.data[w]||[]).concat(n.data[w].filter(x=>!had.has(JSON.stringify(x)))).slice(-KEEP)}save();msg('옮겨 온 기록을 합쳤습니다.');show()}catch{msg('이 파일은 읽을 수 없습니다.')}};
     o.append(out,inn,file);b.append(o);
+    if(on)cameras().then(l=>{
+      if(l.length<2||!b.isConnected||tab!=='words'||$('camera'))return;
+      const d=el('label','카메라 ',{className:'row'}),c=el('select','',{id:'camera',style:'flex:1'});l.forEach(x=>c.append(el('option',x.name,{value:x.id,selected:x.on})));
+      c.onchange=async()=>{try{await useCamera(l.find(x=>x.id===c.value));msg('카메라를 바꿨습니다. 말마다 두세 번 더 녹화하면 더 잘 맞습니다.')}catch{msg('그 카메라를 켜지 못했습니다. 선을 확인하고 다시 골라 주세요.')}show()};d.append(c);b.append(d);
+    });
   },
   learn(b){
     const left=words().flatMap(w=>Array(Math.max(0,WANT-box.data[w].filter(x=>x.day===today()).length)).fill(w)).length;
@@ -159,7 +164,7 @@ $('nav').onclick=e=>{const t=e.target.dataset.t;if(!t||busy)return;tab=t;guess=n
 $('who').onchange=()=>{who=$('who').value;try{localStorage['mouth-who']=who}catch{}box=load();guess=null;lastWord='';sure='';msg('');show()};
 $('on').onclick=async()=>{
   $('on').disabled=true;msg('준비 중입니다. 처음에는 14MB쯤 받아서 1분 정도 걸릴 수 있습니다.');
-  const why=await openCamera($('draw'),x=>{hint=x.hint||'';if(bag)bag.push(x)});msg(why||'입술에 선이 따라다니면 준비된 것입니다.');$('on').disabled=false;if(!why){on=true;$('on').hidden=true}
+  const why=await openCamera($('draw'),x=>{hint=x.hint||'';if(bag)bag.push(x)});msg(why||'입술에 선이 따라다니면 준비된 것입니다.');$('on').disabled=false;if(!why){on=true;$('on').hidden=true;if(!busy)show()}
 };
 // 리모컨: 방향으로 옮기고 확인으로 누른다. 쓰기 화면에서는 음성 버튼이 바로 말하기를 시작한다
 const spots=()=>[...document.querySelectorAll('button')].filter(b=>b.offsetWidth&&!b.disabled);
