@@ -37,6 +37,10 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 @media(max-aspect-ratio:1/1){#grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}#grid.nine{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #grid button{background:var(--c);color:#1b1613;border-radius:22px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:clamp(20px,3.6vmin,38px);line-height:1.2}
 #grid svg{flex:1;min-height:0;width:100%;max-height:260px}
+/* 소리 나는 칸은 검은 테두리와 스피커, 들어가는 칸은 오른쪽의 검은 화살표 띠 */
+#grid button{position:relative;overflow:hidden}#grid .snd{border:4px solid #1b1613}#grid .snd .spk{position:absolute;right:8px;top:8px;width:8vmin;height:8vmin;max-width:64px;max-height:64px}
+#grid .in{padding-right:7vmin}#grid .in::after{content:'▶';position:absolute;right:0;top:0;bottom:0;width:6vmin;display:flex;align-items:center;justify-content:center;background:#1b1613;color:#fff;font-size:3.4vmin}
+@media(max-width:500px){#grid button{font-size:16px;padding:4px}}
 #say{flex:1;border-radius:22px;background:var(--c);color:#1b1613;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;gap:8px}
 #say svg{flex:1;min-height:0;width:100%;max-height:340px}
 #say strong{font-size:clamp(36px,8vmin,84px);font-weight:800;line-height:1.15}
@@ -66,7 +70,7 @@ header .go{font-weight:800;font-size:22px;min-height:64px;padding:8px 22px}#toLi
 <header><h1 id="ttl">무엇이 필요하세요?</h1>
 <button id="toMemo" class="go">글씨 쓰기</button><button id="toType" class="go">글자판</button><button id="undo" class="go" hidden>한 번 지우기</button><button id="wipe" class="go" hidden>모두 지우기</button><button id="toLip" class="go" hidden>입모양</button><button id="home" class="go" hidden>처음으로</button><button id="toOpt" class="go">설정</button></header>
 <main><div id="quick"></div><div id="grid"></div><section id="say" hidden><span id="pic" style="display:contents"></span><strong id="msg" aria-live="polite"></strong><p id="note"></p><div><button id="ok">맞아요</button><button id="again">다시 듣기</button><button id="no">아니에요</button></div></section><section id="memo" hidden><canvas id="pad"></canvas></section><section id="type" hidden><div id="out" aria-live="polite"></div><div id="hint"></div><div id="keys"></div></section><section id="ch" hidden></section><section id="opt" hidden></section></main>
-<small id="tip">그림을 누르면 소리로 말해줍니다. 숨쉬기 힘들어 보이거나 입술이 파래지면 화면을 쓰지 말고 바로 의료진이나 119를 부르세요. (아이보드 12월 26일 3번)</small>
+<small id="tip">검은 테두리 칸은 누르면 소리가 나고, ▶ 칸은 안으로 들어갑니다. 숨쉬기 힘들어 보이거나 입술이 파래지면 화면을 쓰지 말고 바로 의료진이나 119를 부르세요. (아이보드 12월 26일 4번)</small>
 <div id="paper"></div>
 <script>{
 const $=i=>document.getElementById(i),K='#1b1613',R='#d3122f',W='#fff',S='#f6c9a4',B='#2f6fd0';
@@ -85,6 +89,7 @@ const wave=(x,c)=>`<path d="M${x} 20q8 8 0 16t0 16" stroke="${c}" stroke-width="
 // u: 1은 누르자마자 멈출 때까지 부르고, 2는 맞다고 하면 부른다. ask: 고른 뒤 얼마나 아픈지 묻는다
 const V=[
 {n:'숨이 차요',c:'#ff7a6b',u:1,note:'바로 상태를 봐주세요. 절개관이 막혔을 수 있습니다. 의료진을 부르고, 집이라면 119에 전화하세요.',i:face(open,`<path d="M6 60h12M4 70h12M82 60h12M84 70h12" stroke="${B}" stroke-width="5"/>`)},
+{n:'간호사 불러주세요',c:'#ff9a4d',u:2,i:`<path d="M20 94c0-20 14-24 30-24s30 4 30 24z" fill="${W}"/><circle cx="50" cy="48" r="20" fill="${S}"/><path d="M28 36l4-22h36l4 22q-22-9-44 0z" fill="${W}"/><path d="M50 17v12M44 23h12" stroke="${R}" stroke-width="5"/><path d="M43 47v2M57 47v2M44 57q6 5 12 0"/>`},
 {n:'가래',c:'#ff9d8f',i:neck(`<path d="M56 70q24-4 24 10t14 10" stroke="${B}" stroke-width="5"/>`),t:[
  ['가래 빼주세요',neck(`<path d="M56 70q24-4 24 10t14 10" stroke="${B}" stroke-width="5"/>`)],
  ['목 관이 불편해요',neck(`<circle cx="50" cy="70" r="14" stroke="${R}" stroke-width="5"/>`),'관을 직접 빼거나 막지 말고 의료진에게 알려주세요.'],
@@ -117,8 +122,7 @@ const V=[
  ['더워요',face(open,`<path d="M84 22q9 13 0 17-9-4 0-17zM14 34q9 13 0 17-9-4 0-17z" fill="#66b5f0"/>`)],
  ['추워요',face('<path d="M38 66l4-3 4 4 4-4 4 4 4-4 4 3"/>',wave(10,B)+wave(88,B))],
  ['이불 덮어 주세요',bed+`<circle cx="24" cy="54" r="9" fill="${S}"/><path d="M35 63q0-13 14-13h26q12 0 12 13z" fill="${B}"/><path d="M61 10v28M52 29l9 10 9-10" stroke="${R}" stroke-width="5"/>`],
- ['이불 걷어 주세요',bed+`<circle cx="24" cy="54" r="9" fill="${S}"/><path d="M35 63q0-13 14-13h26q12 0 12 13z" fill="${B}"/><path d="M61 40V12M52 21l9-10 9 10" stroke="${R}" stroke-width="5"/>`]]},
-{n:'간호사 불러주세요',c:'#ff9a4d',u:2,i:`<path d="M20 94c0-20 14-24 30-24s30 4 30 24z" fill="${W}"/><circle cx="50" cy="48" r="20" fill="${S}"/><path d="M28 36l4-22h36l4 22q-22-9-44 0z" fill="${W}"/><path d="M50 17v12M44 23h12" stroke="${R}" stroke-width="5"/><path d="M43 47v2M57 47v2M44 57q6 5 12 0"/>`}];
+ ['이불 걷어 주세요',bed+`<circle cx="24" cy="54" r="9" fill="${S}"/><path d="M35 63q0-13 14-13h26q12 0 12 13z" fill="${B}"/><path d="M61 40V12M52 21l9-10 9 10" stroke="${R}" stroke-width="5"/>`]]}];
 
 let cat=null,last='';
 const esc=t=>t.replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[x]);
@@ -131,7 +135,8 @@ const bubble=`<path d="M12 18h76q6 0 6 6v40q0 6-6 6H48L30 88V70H12q-6 0-6-6V24q0
 const lips=()=>{if(self.Native)return false;try{const d=JSON.parse(localStorage['mouth-mom']).data;return Object.keys(d).filter(w=>d[w].length>2).length>1}catch{return false}};
 const talk=t=>{last=t;const s=self.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t.replace('/',', '));u.lang='ko-KR';u.rate=.85;const v=s.getVoices().find(v=>v.lang.startsWith('ko'));if(v)u.voice=v;s.speak(u)};
 if(!self.speechSynthesis)$('tip').prepend('이 창에서는 소리가 나지 않습니다. 크롬이나 사파리에서 열어 주세요. ');
-const cells=()=>cat?[...cat.t.map(([n,i])=>({n,i,c:cat.c})),{n:'뒤로 돌아가기',i:back,c:'#e6e0d8'}]:V;
+const spk=`<svg class="spk" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#1b1613"/><path d="M24 41h13l17-15v48L37 59H24z" fill="#fff"/><path d="M64 38q9 12 0 24M73 29q17 21 0 42" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>`;
+const cells=()=>cat?[...cat.t.map(([n,i,,u])=>({n,i,c:cat.c,t:cat.ask&&!u})),{n:'뒤로 돌아가기',i:back,c:'#e6e0d8',b:1}]:V;
 // 급할 때: 멈출 때까지 삐 소리와 말을 되풀이한다
 let sound=null,ringing=0,ringer=0,sayer=0,want=0;
 const beep=()=>{try{
@@ -188,7 +193,7 @@ const flip=d=>{
 $('ch').onclick=e=>{const b=e.target.closest('button');if(b)flip(+b.dataset.d)};
 const quick=()=>{
   $('quick').className=cfg.mine.length?'four':'';
-  $('quick').innerHTML='<button class="yes" data-w="네">◯ 네</button><button data-w="아니요">✕ 아니요</button><button data-w="모르겠어요">? 모르겠어요</button>'+(cfg.mine.length?'<button class="mine" data-w="">우리 집 말</button>':'');
+  $('quick').innerHTML='<button class="yes" data-w="네">◯ 네</button><button data-w="아니요">✕ 아니요</button><button data-w="모르겠어요">? 모르겠어요</button>'+(cfg.mine.length?'<button class="mine" data-w="">우리 집 말 ▶</button>':'');
 };
 let hitT=0,drill=-1;
 $('quick').onclick=e=>{
@@ -204,7 +209,7 @@ const draw=()=>{
   $('ttl').textContent=cat?cat.n:'무엇이 필요하세요?';
   $('grid').className=cat&&cat.t.length<6?'':'nine';
   $('grid').hidden=!cat&&cfg.one;if(!cat&&cfg.one)channel();
-  $('grid').innerHTML=cells().map((x,k)=>`<button data-k="${k}" style="--c:${x.c}">${svg(x.i)}<span>${esc(x.n)}</span></button>`).join('');
+  $('grid').innerHTML=cells().map((x,k)=>`<button data-k="${k}" class="${x.b?'':x.t?'in':'snd'}" style="--c:${x.c}">${svg(x.i)}<span>${esc(x.n)}</span>${x.b||x.t?'':spk}</button>`).join('');
   scan();
 };
 // 아픈 곳을 고르면 얼마나 아픈지 묻는다
