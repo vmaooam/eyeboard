@@ -26,6 +26,15 @@ export const clean=(rest,talk)=>{
   return{seq,dur:+dur.toFixed(2)};
 };
 
+// 말이 끝났는지: 입을 움직인 뒤 quiet 밀리초 동안 처음 모양으로 돌아와 있으면 끝난 것이다. 말 사이에 잠깐 쉬는 것은 끝으로 보지 않게 넉넉히 둔다
+export const ended=(rest,talk,quiet=2000)=>{
+  const r=rest.filter(x=>x.f),k=talk.filter(x=>x.f);if(r.length<4||k.length<12)return false;
+  const base=r[0].f.map((_,i)=>mid(r.map(x=>x.f[i]))),far=x=>size(x.f.map((v,i)=>v-base[i]));
+  const noise=mid(r.map(far)),d=k.map(far),peak=Math.max(...d);if(peak<Math.max(.07,noise*4))return false;
+  const cut=Math.max(.035,noise*3,peak*.15);let i=d.length-1;while(i>=0&&d[i]<=cut)i--;
+  return talk[talk.length-1].t-k[Math.max(0,i)].t>=quiet&&k[k.length-1].t-k[Math.max(0,i)].t>=quiet*.8;
+};
+
 // 빠르고 느린 차이를 맞춰 가며 두 기록의 거리를 잰다 (DTW).
 // 입을 작게 움직인 날도 알아보도록 크기를 맞춘 뒤 모양을 견주고, 크기와 길이의 차이는 조금만 더한다
 const power=x=>Math.sqrt(x.seq.flat().reduce((a,v)=>a+v*v,0)/FRAMES)||1;

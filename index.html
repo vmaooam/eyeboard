@@ -14,7 +14,24 @@ h1{font-size:24px;font-weight:800;margin:0;flex:1 1 auto}
 button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:14px;min-height:48px;padding:8px 16px;background:var(--soft)}
 button:focus-visible{outline:4px solid #1769e0;outline-offset:2px}
 .remote button:focus{outline:7px solid #c8102e;outline-offset:-1px;box-shadow:inset 0 0 0 6px #fff;position:relative;z-index:1}
-main{flex:1;min-height:0;display:flex}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+#grid,#say,#memo,#type,#opt,#ch{min-height:0}
+#quick{flex:none;height:13vh;min-height:84px;margin-bottom:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#quick.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+#quick button{background:#fff;color:#1b1613;border:4px solid #1b1613;border-radius:22px;padding:4px;font-weight:800;font-size:4.6vmin;font-size:clamp(17px,4.6vmin,46px);line-height:1.1}
+#quick .yes{background:#9fdc9a}#quick .mine{background:#ffabcf}#quick .hit{background:#1b1613;color:#fff}
+#opt{flex:1;overflow-y:auto;max-width:900px;width:100%;margin:0 auto}#opt h2{font-size:24px;margin:18px 0 4px}#opt h2:first-child{margin-top:0}#opt p{margin:0 0 10px}
+#opt .row{display:flex;align-items:center;margin-bottom:8px}#opt .row>*{margin-right:8px}#opt .row span,#opt input{flex:1;font-weight:800;font-size:22px}
+#opt input{font-family:inherit;min-height:56px;border:3px solid var(--ink);border-radius:14px;padding:4px 14px;background:#fff;color:#1b1613}#opt button{font-weight:800;font-size:19px;min-height:56px}#opt .on{background:var(--ink);color:var(--bg)}
+#ch{flex:1;display:flex;flex-direction:column}#ch button{width:100%;font-weight:800}
+#ch .side{flex:none;height:13vh;min-height:64px;font-size:4vmin;font-size:clamp(20px,4vmin,38px);background:var(--soft)}
+#ch .now{flex:1;min-height:0;margin:10px 0;background:var(--c);color:#1b1613;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10vmin;font-size:clamp(40px,10vmin,110px);line-height:1.1}
+#ch .now svg{flex:1;min-height:0;width:100%}#ch .now small{font-size:18px;background:#fff;border-radius:12px;padding:6px 14px;margin-top:8px;line-height:1.35}#ch .said{outline:10px solid #1b1613;outline-offset:-10px}
+.remote #grid{counter-reset:n}.remote #grid button{counter-increment:n;position:relative}.remote #grid button::before{content:counter(n);position:absolute;left:10px;top:8px;min-width:1.7em;border-radius:1em;background:#fff;font-size:22px;line-height:1.7}
+#drill{text-align:center}#drill svg{height:46vh;width:100%}#drill strong{display:block;font-size:7vmin;font-size:clamp(30px,7vmin,72px);line-height:1.2}#drill em{font-style:normal;font-size:24px;font-weight:800}
+#paper{display:none}
+@media print{@page{size:A4 landscape;margin:8mm}html,body{height:auto;min-height:0;padding:0;background:#fff;display:block}body>*{display:none!important}#paper{display:block!important;color:#1b1613;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#paper section{height:190mm;overflow:hidden;page-break-after:always;display:flex;flex-direction:column}#paper section:last-child{page-break-after:auto}#paper p{margin:0 0 2mm;font-size:12pt}
+#paper .g{flex:1;min-height:0;display:grid;gap:3mm}#paper .g div{background:var(--c);border:.6mm solid #1b1613;border-radius:4mm;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;text-align:center;line-height:1.15;padding:1mm;min-height:0;overflow:hidden}#paper svg{flex:1;min-height:0;width:100%}}
 #grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
 #grid.nine{grid-template-rows:repeat(3,minmax(0,1fr))}
 @media(max-aspect-ratio:1/1){#grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}#grid.nine{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -25,11 +42,11 @@ main{flex:1;min-height:0;display:flex}
 #say strong{font-size:clamp(36px,8vmin,84px);font-weight:800;line-height:1.15}
 #say p{margin:0;font-size:17px;background:#fff;border-radius:12px;padding:8px 14px;max-width:44em}
 #say p:empty{display:none}
-#say div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:760px}
-#say button{background:#fff;font-weight:800;font-size:19px;min-height:64px;padding:8px}
+#say div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:100%;flex:none}#say div.one{grid-template-columns:minmax(0,1fr)}
+#say button{background:#fff;color:#1b1613;font-weight:800;font-size:5vmin;font-size:clamp(18px,5vmin,48px);height:18vh;min-height:100px;border-radius:22px;padding:8px}#say #again{background:transparent;border:4px solid #1b1613;font-size:3.6vmin;font-size:clamp(16px,3.6vmin,34px)}#say .one #ok{background:#c8102e}
 #say #ok{background:#1b1613;color:#fff}
 small{font-size:14px}
-header .go{font-weight:800;font-size:19px;min-height:52px;padding:8px 20px}
+header .go{font-weight:800;font-size:22px;min-height:64px;padding:8px 22px}#toLip{background:#9fdc9a;color:#1b1613}#toOpt{font-size:17px;padding:8px 14px}
 #toMemo,#toType{background:#ffe27a;color:#1b1613}#toType{background:#8fc7ff}
 #memo{flex:1;background:#fff;border:3px solid #1b1613;border-radius:22px;overflow:hidden;position:relative}
 #pad{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
@@ -47,9 +64,10 @@ header .go{font-weight:800;font-size:19px;min-height:52px;padding:8px 20px}
 [hidden]{display:none!important}
 </style></head><body>
 <header><h1 id="ttl">무엇이 필요하세요?</h1>
-<button id="toMemo" class="go">글씨 쓰기</button><button id="toType" class="go">글자판</button><button id="undo" class="go" hidden>한 번 지우기</button><button id="wipe" class="go" hidden>모두 지우기</button><button id="home" class="go" hidden>처음으로</button></header>
-<main><div id="grid"></div><section id="say" hidden><span id="pic" style="display:contents"></span><strong id="msg" aria-live="polite"></strong><p id="note"></p><div><button id="ok">맞아요</button><button id="again">다시 듣기</button><button id="no">아니에요</button></div></section><section id="memo" hidden><canvas id="pad"></canvas></section><section id="type" hidden><div id="out" aria-live="polite"></div><div id="hint"></div><div id="keys"></div></section></main>
-<small id="tip">그림을 누르면 소리로 말해줍니다. 숨쉬기 힘들어 보이거나 입술이 파래지면 화면을 쓰지 말고 바로 의료진이나 119를 부르세요. (아이보드 12월 26일 1번)</small>
+<button id="toMemo" class="go">글씨 쓰기</button><button id="toType" class="go">글자판</button><button id="undo" class="go" hidden>한 번 지우기</button><button id="wipe" class="go" hidden>모두 지우기</button><button id="toLip" class="go" hidden>입모양</button><button id="home" class="go" hidden>처음으로</button><button id="toOpt" class="go">설정</button></header>
+<main><div id="quick"></div><div id="grid"></div><section id="say" hidden><span id="pic" style="display:contents"></span><strong id="msg" aria-live="polite"></strong><p id="note"></p><div><button id="ok">맞아요</button><button id="again">다시 듣기</button><button id="no">아니에요</button></div></section><section id="memo" hidden><canvas id="pad"></canvas></section><section id="type" hidden><div id="out" aria-live="polite"></div><div id="hint"></div><div id="keys"></div></section><section id="ch" hidden></section><section id="opt" hidden></section></main>
+<small id="tip">그림을 누르면 소리로 말해줍니다. 숨쉬기 힘들어 보이거나 입술이 파래지면 화면을 쓰지 말고 바로 의료진이나 119를 부르세요. (아이보드 12월 26일 2번)</small>
+<div id="paper"></div>
 <script>{
 const $=i=>document.getElementById(i),K='#1b1613',R='#d3122f',W='#fff',S='#f6c9a4',B='#2f6fd0';
 const svg=s=>`<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="${K}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
@@ -64,14 +82,15 @@ const cup=`<path d="M30 24h40l-6 62H36z" fill="${W}"/><path d="M33 46h34l-4 37H3
 const neck=x=>`<path d="M14 94c2-16 14-20 26-22V52h20v20c12 2 24 6 26 22z" fill="${W}"/><path d="M40 54h20v20q-10 8-20 0z" fill="${S}"/><path d="M29 32c0-28 42-28 42 0 0 18-10 28-21 28S29 50 29 32z" fill="${S}"/><path d="M29 30C28 4 72 4 71 30q-21-14-42 0z" fill="${hair}"/><path d="M42 35v2M58 35v2M44 48h12"/><path d="M40 70h20" stroke-width="5"/><circle cx="50" cy="70" r="6" fill="${B}"/>${x}`;
 const back='<circle cx="50" cy="50" r="36" fill="#fff"/><path d="M70 50H32M47 34L31 50l16 16" stroke-width="8"/>';
 const wave=(x,c)=>`<path d="M${x} 20q8 8 0 16t0 16" stroke="${c}" stroke-width="5"/>`;
+// u: 1은 누르자마자 멈출 때까지 부르고, 2는 맞다고 하면 부른다. ask: 고른 뒤 얼마나 아픈지 묻는다
 const V=[
+{n:'숨이 차요',c:'#ff7a6b',u:1,note:'바로 상태를 봐주세요. 절개관이 막혔을 수 있습니다. 의료진을 부르고, 집이라면 119에 전화하세요.',i:face(open,`<path d="M6 60h12M4 70h12M82 60h12M84 70h12" stroke="${B}" stroke-width="5"/>`)},
 {n:'가래',c:'#ff9d8f',i:neck(`<path d="M56 70q24-4 24 10t14 10" stroke="${B}" stroke-width="5"/>`),t:[
  ['가래 빼주세요',neck(`<path d="M56 70q24-4 24 10t14 10" stroke="${B}" stroke-width="5"/>`)],
- ['숨이 차요',face(open,`<path d="M6 60h12M4 70h12M82 60h12M84 70h12" stroke="${B}" stroke-width="5"/>`),'바로 상태를 봐주세요. 절개관이 막혔을 수 있습니다. 의료진을 부르고, 집이라면 119에 전화하세요.'],
  ['목 관이 불편해요',neck(`<circle cx="50" cy="70" r="14" stroke="${R}" stroke-width="5"/>`),'관을 직접 빼거나 막지 말고 의료진에게 알려주세요.'],
  ['기침이 나요',face(open,`<path d="M74 66l18-8M76 73h19M74 80l18 8" stroke="${B}" stroke-width="5"/>`,'<path d="M34 46l8 4-8 3M66 46l-8 4 8 3"/>')]]},
-{n:'아파요',c:'#ffc05c',i:face(sad,`<path d="M84 14l-8 12h10l-8 13" stroke="${R}" stroke-width="5"/>`,'<path d="M33 45l9 4M67 45l-9 4"/>'),t:[
- ['머리가 아파요',body([50,14])],['가슴이 아파요',body([50,42]),'가슴 통증은 급한 상황일 수 있습니다. 바로 의료진에게 알리고, 집이라면 119에 전화하세요.'],['배가 아파요',body([50,59])],['허리가 아파요',body([39,57],[61,57])],['팔다리가 아파요',body([74,54],[42,82])]]},
+{n:'아파요',c:'#ffc05c',ask:1,i:face(sad,`<path d="M84 14l-8 12h10l-8 13" stroke="${R}" stroke-width="5"/>`,'<path d="M33 45l9 4M67 45l-9 4"/>'),t:[
+ ['머리가 아파요',body([50,14])],['가슴이 아파요',body([50,42]),'가슴 통증은 급한 상황일 수 있습니다. 바로 의료진에게 알리고, 집이라면 119에 전화하세요.',1],['배가 아파요',body([50,59])],['허리가 아파요',body([39,57],[61,57])],['팔다리가 아파요',body([74,54],[42,82])]]},
 {n:'자세 바꿔주세요',c:'#8fc7ff',i:bed+`<circle cx="24" cy="54" r="9" fill="${S}"/><path d="M35 63q0-13 14-13h26q12 0 12 13z" fill="${B}"/>`,t:[
  ['일으켜 주세요',bed+`<path d="M30 64V44q0-8 8-8t8 8v10h30q8 0 8 10z" fill="${B}"/><circle cx="38" cy="25" r="10" fill="${S}"/><path d="M68 42V14M59 23l9-10 9 10" stroke="${R}" stroke-width="5"/>`],
  ['눕혀 주세요',bed+`<circle cx="24" cy="54" r="9" fill="${S}"/><path d="M35 63q0-13 14-13h26q12 0 12 13z" fill="${B}"/><path d="M60 10v28M51 29l9 10 9-10" stroke="${R}" stroke-width="5"/>`],
@@ -94,35 +113,123 @@ const V=[
  ['졸려요, 잘래요',face('<path d="M45 67h10"/>',`<path d="M80 8h12L80 22h12" stroke="${B}" stroke-width="4.5"/>`,'<path d="M33 49q5 5 10 0M57 49q5 5 10 0"/>')],
  ['텔레비전 켜 주세요',`<rect x="8" y="20" width="84" height="54" rx="6" fill="${K}"/><path d="M16 28h68v38H16z" fill="#66b5f0"/><path d="M43 38v18l16-9z" fill="${W}"/><path d="M32 88h36M50 74v14"/>`],
  ['고마워요, 사랑해요',face(smile,`<path d="M85 34c-13-9-9-18-4-18q3 0 4 4 1-4 4-4c5 0 9 9-4 18z" fill="${R}"/>`,'<path d="M33 50q5-7 10 0M57 50q5-7 10 0"/>')]]},
-{n:'더워요',c:'#ffe27a',i:face(open,`<path d="M84 22q9 13 0 17-9-4 0-17zM14 34q9 13 0 17-9-4 0-17z" fill="#66b5f0"/>`)},
-{n:'추워요',c:'#a9ecf2',i:face('<path d="M38 66l4-3 4 4 4-4 4 4 4-4 4 3"/>',wave(10,B)+wave(88,B))},
-{n:'간호사 불러주세요',c:'#ff9a4d',i:`<path d="M20 94c0-20 14-24 30-24s30 4 30 24z" fill="${W}"/><circle cx="50" cy="48" r="20" fill="${S}"/><path d="M28 36l4-22h36l4 22q-22-9-44 0z" fill="${W}"/><path d="M50 17v12M44 23h12" stroke="${R}" stroke-width="5"/><path d="M43 47v2M57 47v2M44 57q6 5 12 0"/>`}];
+{n:'더워요/추워요',c:'#a9ecf2',i:face('<path d="M38 66l4-3 4 4 4-4 4 4 4-4 4 3"/>',wave(10,B)+wave(88,B)),t:[
+ ['더워요',face(open,`<path d="M84 22q9 13 0 17-9-4 0-17zM14 34q9 13 0 17-9-4 0-17z" fill="#66b5f0"/>`)],
+ ['추워요',face('<path d="M38 66l4-3 4 4 4-4 4 4 4-4 4 3"/>',wave(10,B)+wave(88,B))],
+ ['이불 덮어 주세요',bed+`<circle cx="24" cy="54" r="9" fill="${S}"/><path d="M35 63q0-13 14-13h26q12 0 12 13z" fill="${B}"/><path d="M61 10v28M52 29l9 10 9-10" stroke="${R}" stroke-width="5"/>`],
+ ['이불 걷어 주세요',bed+`<circle cx="24" cy="54" r="9" fill="${S}"/><path d="M35 63q0-13 14-13h26q12 0 12 13z" fill="${B}"/><path d="M61 40V12M52 21l9-10 9 10" stroke="${R}" stroke-width="5"/>`]]},
+{n:'간호사 불러주세요',c:'#ff9a4d',u:2,i:`<path d="M20 94c0-20 14-24 30-24s30 4 30 24z" fill="${W}"/><circle cx="50" cy="48" r="20" fill="${S}"/><path d="M28 36l4-22h36l4 22q-22-9-44 0z" fill="${W}"/><path d="M50 17v12M44 23h12" stroke="${R}" stroke-width="5"/><path d="M43 47v2M57 47v2M44 57q6 5 12 0"/>`}];
 
 let cat=null,last='';
+const esc=t=>t.replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[x]);
+// 이 기기에만 저장하는 설정. mine: 우리 집 말, scan: 칸이 켜져 있는 시간(0이면 끔), voice: 켜질 때 읽어주기
+let cfg={mine:[],scan:0,voice:false,one:false,pen:false};
+try{const c=JSON.parse(localStorage['eye-set']);if(c&&Array.isArray(c.mine))cfg={mine:c.mine.filter(x=>typeof x==='string'),scan:+c.scan||0,voice:!!c.voice,one:!!c.one,pen:!!c.pen}}catch{}
+const keep=()=>{try{localStorage['eye-set']=JSON.stringify(cfg);return true}catch{return false}};
+const bubble=`<path d="M12 18h76q6 0 6 6v40q0 6-6 6H48L30 88V70H12q-6 0-6-6V24q0-6 6-6z" fill="${W}"/><path d="M50 58c-17-12-11-26-5-26q4 0 5 6 1-6 5-6c6 0 12 14-5 26z" fill="${R}"/>`;
+// 입모양 말을 두 가지 넘게 익혔을 때만 첫 화면에 단추를 낸다 (앱에는 카메라 기능이 없다)
+const lips=()=>{if(self.Native)return false;try{const d=JSON.parse(localStorage['mouth-mom']).data;return Object.keys(d).filter(w=>d[w].length>2).length>1}catch{return false}};
 const talk=t=>{last=t;const s=self.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t.replace('/',', '));u.lang='ko-KR';u.rate=.85;const v=s.getVoices().find(v=>v.lang.startsWith('ko'));if(v)u.voice=v;s.speak(u)};
 if(!self.speechSynthesis)$('tip').prepend('이 창에서는 소리가 나지 않습니다. 크롬이나 사파리에서 열어 주세요. ');
 const cells=()=>cat?[...cat.t.map(([n,i])=>({n,i,c:cat.c})),{n:'뒤로 돌아가기',i:back,c:'#e6e0d8'}]:V;
-const draw=()=>{
-  $('say').hidden=$('memo').hidden=$('type').hidden=$('undo').hidden=$('wipe').hidden=true;$('grid').hidden=$('tip').hidden=false;$('home').hidden=!cat;$('toMemo').hidden=$('toType').hidden=!!cat;
-  $('ttl').textContent=cat?cat.n:'무엇이 필요하세요?';
-  $('grid').className=cat?'':'nine';
-  $('grid').innerHTML=cells().map((x,k)=>`<button data-k="${k}" style="--c:${x.c}">${svg(x.i)}<span>${x.n}</span></button>`).join('');
+// 급할 때: 멈출 때까지 삐 소리와 말을 되풀이한다
+let sound=null,ringing=0,ringer=0,sayer=0,want=0;
+const beep=()=>{try{
+  sound=sound||new(self.AudioContext||self.webkitAudioContext)();sound.resume();
+  [880,660,880].forEach((f,i)=>{const o=sound.createOscillator(),g=sound.createGain(),t=sound.currentTime+i*.28;o.type='square';o.frequency.value=f;g.gain.value=.35;o.connect(g);g.connect(sound.destination);o.start(t);o.stop(t+.2)});
+}catch{}};
+const ring=t=>{
+  ringing=Date.now();$('ttl').textContent='부르고 있어요';$('ok').textContent='멈추기';$('again').hidden=$('no').hidden=true;$('ok').parentNode.className='one';
+  const once=()=>{beep();clearTimeout(sayer);sayer=setTimeout(()=>talk(t),900)};clearInterval(ringer);once();ringer=setInterval(once,5500);scan();
 };
+const quiet=()=>{clearInterval(ringer);clearTimeout(sayer);ringing=want=0;$('ok').textContent='맞아요';$('again').hidden=$('no').hidden=false;$('ok').parentNode.className=''};
+
+// 버튼 하나로 고르기: 칸이 차례로 켜지고, 원하는 칸에서 화면 아무 데나 누르거나 확인을 누른다
+let scanT=0,turnAt=-1,rounds=0,tapAt=0;
+const scanning=()=>!!cfg.scan&&$('opt').hidden&&$('memo').hidden&&$('type').hidden;
+const lit=()=>[...document.querySelectorAll('#quick button,#grid button,#say button')].filter(b=>b.offsetWidth);
+const step=()=>{
+  if(!scanning())return;
+  if(!$('ch').hidden){if(turnAt<0)turnAt=0;else flip(1);if(cfg.voice){const t=last;talk(channels()[chAt].n);last=t}scanT=setTimeout(step,cfg.scan);return}
+  const l=lit();if(!l.length)return;
+  turnAt=(turnAt+1)%l.length;if(!turnAt)rounds++;go(l[turnAt]);
+  if(cfg.voice&&rounds<3&&$('say').hidden){const t=last;talk(l[turnAt].dataset.w||l[turnAt].textContent);last=t}
+  scanT=setTimeout(step,cfg.scan);
+};
+// 화면이 바뀌면 첫 칸부터 다시. 확인 화면은 말이 끝날 때까지 첫 단추에 더 머문다
+const scan=()=>{clearTimeout(scanT);if(!cfg.scan)return;turnAt=$('say').hidden?-1:0;rounds=0;scanT=setTimeout(step,said?6000:$('say').hidden?60:cfg.scan+1500)};
+addEventListener('pointerdown',e=>{
+  if(!e.isTrusted||!scanning()||e.target.closest('#toOpt'))return;e.preventDefault();e.stopImmediatePropagation();
+  const n=Date.now();if(n-tapAt<700)return;tapAt=n;press();
+},true);
+// 손이 떨려 두 번 눌리면, 바뀐 화면의 같은 자리가 또 눌리지 않게 한다. 글쇠는 따로 막는다
+addEventListener('click',e=>{
+  if(!e.isTrusted)return;const b=e.target.closest('button');
+  if(scanning()&&!(b&&b.id==='toOpt')){e.preventDefault();e.stopImmediatePropagation();return}
+  if(!b||!e.detail||$('keys').contains(b))return;const n=Date.now();
+  if(n-tapAt<500){e.preventDefault();e.stopImmediatePropagation();return}tapAt=n;
+},true);
+
+// 채널처럼 보기: 텔레비전 채널처럼 한 번에 하나만 크게 보여준다. 위아래로 넘기고 확인을 누르면 말한다. 안으로 들어가는 메뉴가 없다
+let chAt=0,said=false;
+const find1=n=>{for(const x of V){if(x.n===n&&!x.t)return{n,i:x.i,c:x.c,note:x.note,u:x.u};for(const y of x.t||[])if(y[0]===n)return{n,i:y[1],c:x.c,note:y[2],u:y[3]}}};
+const ONE=['숨이 차요','가래 빼주세요','목이 말라요','소변 볼래요','대변 볼래요','돌려 눕혀 주세요','일으켜 주세요','더워요','추워요','머리가 아파요','배가 아파요','허리가 아파요','가슴이 아파요','가족이 보고 싶어요','고마워요, 사랑해요','간호사 불러주세요'];
+const channels=()=>[...ONE.map(find1),...cfg.mine.map(n=>({n,i:bubble,c:'#ffabcf'}))];
+const channel=()=>{
+  const l=channels(),n=l.length;chAt=(chAt+n)%n;const x=l[chAt],a=l[(chAt+n-1)%n],b=l[(chAt+1)%n];
+  $('ch').innerHTML=`<button class="side" data-d="-1">▲ ${esc(a.n)}</button><button class="now${said?' said':''}" data-d="0" style="--c:${x.c}">${svg(x.i)}<span>${esc(x.n)}</span>${said&&x.note?`<small>${x.note}</small>`:''}</button><button class="side" data-d="1">▼ ${esc(b.n)}</button>`;
+  $('ttl').textContent=said?'말했어요':`${chAt+1}번 · 위아래로 넘기고 확인을 누르세요`;
+};
+const flip=d=>{
+  if(d){chAt+=d;said=false;channel();return}
+  const x=channels()[chAt];if(x.u){tell(x.n,x.i,x.note||'',x.c,1);return}
+  said=true;channel();talk(x.n);scan();
+};
+$('ch').onclick=e=>{const b=e.target.closest('button');if(b)flip(+b.dataset.d)};
+const quick=()=>{
+  $('quick').className=cfg.mine.length?'four':'';
+  $('quick').innerHTML='<button class="yes" data-w="네">◯ 네</button><button data-w="아니요">✕ 아니요</button><button data-w="모르겠어요">? 모르겠어요</button>'+(cfg.mine.length?'<button class="mine" data-w="">우리 집 말</button>':'');
+};
+let hitT=0,drill=-1;
+$('quick').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(!b.dataset.w){cat={n:'우리 집 말',c:'#ffabcf',t:cfg.mine.map(w=>[w,bubble])};draw();return}
+  [...$('quick').children].forEach(x=>x.classList.toggle('hit',x===b));$('ttl').textContent='대답: '+b.dataset.w;talk(b.dataset.w);
+  clearTimeout(hitT);hitT=setTimeout(()=>{b.classList.remove('hit');if(!cat&&!$('grid').hidden)$('ttl').textContent='무엇이 필요하세요?'},4000);
+};
+const bare=()=>{$('quick').hidden=$('toMemo').hidden=$('toType').hidden=$('toLip').hidden=$('toOpt').hidden=$('ch').hidden=true};
+const draw=()=>{
+  quiet();quick();drill=-1;said=false;$('opt').hidden=true;$('ch').hidden=!!cat||!cfg.one;$('quick').hidden=!!cat||cfg.one;$('toOpt').hidden=!!cat;
+  $('say').hidden=$('memo').hidden=$('type').hidden=$('undo').hidden=$('wipe').hidden=true;$('grid').hidden=$('tip').hidden=false;$('home').hidden=!cat;$('toMemo').hidden=!cfg.pen||!!cat||!!cfg.scan;$('toType').hidden=!!cat||!!cfg.scan;$('toLip').hidden=!!cat||!!cfg.scan||!lips();
+  $('ttl').textContent=cat?cat.n:'무엇이 필요하세요?';
+  $('grid').className=cat&&cat.t.length<6?'':'nine';
+  $('grid').hidden=!cat&&cfg.one;if(!cat&&cfg.one)channel();
+  $('grid').innerHTML=cells().map((x,k)=>`<button data-k="${k}" style="--c:${x.c}">${svg(x.i)}<span>${esc(x.n)}</span></button>`).join('');
+  scan();
+};
+// 아픈 곳을 고르면 얼마나 아픈지 묻는다
+const hurt=(n,up)=>({n:'얼마나 아프세요?',c:up.c,up,t:[['조금',face(flat)],['많이',face(sad,'','<path d="M33 45l9 4M67 45l-9 4"/>')],['너무',face(open,`<path d="M84 14l-8 12h10l-8 13M16 14l8 12H14l8 13" stroke="${R}" stroke-width="5"/>`,'<path d="M34 46l8 4-8 3M66 46l-8 4 8 3"/>')]].map(([w,i])=>[n.replace(' 아파요',' '+w+' 아파요'),i])});
 const pick=k=>{
+  if(cat&&k===cat.t.length){cat=cat.up||null;draw();return}
   if(!cat&&V[k].t){cat=V[k];draw();return}
-  if(cat&&k===cat.t.length){cat=null;draw();return}
-  const [n,i,note='']=cat?cat.t[k]:[V[k].n,V[k].i];
-  $('grid').hidden=$('toMemo').hidden=$('toType').hidden=true;$('home').hidden=false;$('say').hidden=false;$('say').style.setProperty('--c',(cat||V[k]).c);
+  const [n,i,note='',u=0]=cat?cat.t[k]:[V[k].n,V[k].i,V[k].note,V[k].u];
+  if(cat&&cat.ask&&!u){cat=hurt(n,cat);draw();talk(n);return}
+  tell(n,i,note,(cat||V[k]).c,u);
+};
+const tell=(n,i,note,c,u)=>{
+  bare();$('grid').hidden=true;$('home').hidden=false;$('say').hidden=false;$('say').style.setProperty('--c',c);
   $('ttl').textContent='이 말이 맞으세요?';$('pic').innerHTML=svg(i);$('msg').textContent=n;$('note').textContent=note;
-  talk(n);
+  want=u;last=n;if(u===1)ring(n);else{talk(n);scan()}
 };
 const home=()=>{self.speechSynthesis?.cancel();cat=null;draw()};
+// 부르기를 시작하자마자 또 눌려 꺼지지 않게 1.2초는 멈추지 않는다
+const okay=()=>{if(ringing){if(Date.now()-ringing>1200)home()}else if(want===2)ring(last);else home()};
 $('grid').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.k)};
-$('home').onclick=$('ok').onclick=home;$('no').onclick=draw;$('again').onclick=()=>talk(last);
+$('home').onclick=home;$('ok').onclick=okay;$('toLip').onclick=()=>{location.href='mouth/learn.html?use'};$('no').onclick=draw;$('again').onclick=()=>talk(last);
 
 // 메모장과 글자판이 함께 쓰는 화면 전환
 const tool=(id,title)=>{
-  $('grid').hidden=$('tip').hidden=$('toMemo').hidden=$('toType').hidden=true;
+  bare();$('grid').hidden=$('tip').hidden=true;
   $(id).hidden=$('home').hidden=$('wipe').hidden=false;$('undo').hidden=id!=='memo';$('ttl').textContent=title;
 };
 
@@ -174,9 +281,9 @@ const join=a=>{
 const apart=t=>[...t].map(x=>{const n=x.charCodeAt(0)-0xAC00;if(n<0||n>11171)return x;const v=JUNG[Math.floor(n%588/28)],f=n%28?JONG[n%28]:'';return CHO[Math.floor(n/588)]+(SPLIT[v]||v)+(SPLIT[f]||f)}).join('');
 const first=t=>[...t].map(x=>{const n=x.charCodeAt(0)-0xAC00;return n<0||n>11171?x:CHO[Math.floor(n/588)]}).join('');
 // 추천할 말: 아래 목록 + 그림판의 말
-const WORDS=['네','아니요','괜찮아요','도와주세요','숨이 차요','물','싫어요','좋아요','고마워요','미안해요','잠깐만요','빨리요','천천히요','이리 와 주세요','언제 와요?','몇 시예요?','집에 가고 싶어요','전화해 주세요','밥 먹었어?','걱정하지 마','의사 선생님 불러주세요','불 켜 주세요','불 꺼 주세요','창문 열어 주세요','창문 닫아 주세요','이불 덮어 주세요','이불 걷어 주세요','안경 주세요','휴지 주세요','물수건 주세요','베개 높여 주세요','등 두드려 주세요','다리 주물러 주세요','무서워요','심심해요','답답해요','어지러워요','조용히 해 주세요','크게 말해 주세요','다시 말해 주세요','더워요','추워요','간호사 불러주세요'];
+const WORDS=['네','아니요','모르겠어요','괜찮아요','도와주세요','숨이 차요','물','싫어요','좋아요','고마워요','미안해요','잠깐만요','빨리요','천천히요','이리 와 주세요','언제 와요?','몇 시예요?','집에 가고 싶어요','전화해 주세요','밥 먹었어?','걱정하지 마','의사 선생님 불러주세요','불 켜 주세요','불 꺼 주세요','창문 열어 주세요','창문 닫아 주세요','이불 덮어 주세요','이불 걷어 주세요','안경 주세요','휴지 주세요','물수건 주세요','베개 높여 주세요','등 두드려 주세요','다리 주물러 주세요','무서워요','심심해요','답답해요','어지러워요','조용히 해 주세요','크게 말해 주세요','다시 말해 주세요','더워요','추워요','간호사 불러주세요'];
 V.forEach(x=>(x.t||[]).forEach(([n])=>{if(!WORDS.includes(n))WORDS.push(n)}));
-const LIST=WORDS.map(w=>{const t=w.replace(/ /g,'');return{w,a:apart(t),f:first(t)}});
+let LIST=[];const relist=()=>{LIST=[...cfg.mine,...WORDS.filter(w=>!cfg.mine.includes(w))].map(w=>{const t=w.replace(/ /g,'');return{w,a:apart(t),f:first(t)}})};relist();
 let typed=[],shift=false,num=false,lastKey='',lastAt=0;
 const find=q=>{const a=apart(q.replace(/ /g,''));return a?LIST.filter(x=>x.a.startsWith(a)||x.f.startsWith(a)):[]};
 const hints=()=>{
@@ -212,12 +319,54 @@ $('keys').onpointerdown=e=>{
 $('wipe').onclick=()=>{if($('type').hidden){if(lines.length){hist.push(lines);lines=[];paint()}}else{typed=[];text()}};
 $('toMemo').onclick=()=>{tool('memo','글씨 쓰기');paint()};
 $('toType').onclick=()=>{tool('type','글자판');shift=num=false;board();text()};
+// 종이판: 태블릿이 꺼졌을 때 짚으며 쓴다. 첫 장은 첫 화면, 둘째 장은 자세한 말
+const paper=()=>{
+  const cell=(n,i,c)=>`<div style="--c:${c}">${i?svg(i):''}<span>${esc(n)}</span></div>`,all=[];
+  V.forEach(x=>(x.t||[]).forEach(([n,i])=>all.push(cell(n,i,x.c))));cfg.mine.forEach(w=>all.push(cell(w,bubble,'#ffabcf')));
+  const w=Math.ceil(Math.sqrt(all.length*1.5));
+  $('paper').innerHTML=`<section><p>하나씩 짚으며 읽어 드리고, 맞다는 신호를 기다리세요. 정한 신호: 네 ____________  아니요 ____________</p><div class="g" style="flex:none;height:30mm;margin-bottom:3mm;grid-template-columns:repeat(3,1fr);font-size:26pt">${cell('◯ 네','','#9fdc9a')+cell('✕ 아니요','','#fff')+cell('? 모르겠어요','','#fff')}</div><div class="g" style="grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,minmax(0,1fr));font-size:18pt">${V.map(x=>cell(x.n,x.i,x.c)).join('')}</div></section><section><div class="g" style="grid-template-columns:repeat(${w},1fr);grid-auto-rows:minmax(0,1fr);font-size:11pt">${all.join('')}</div></section>`;
+};
+// 리모컨 연습: 화면의 빨간 버튼을 따라 누른다. 앱에서는 뒤로 버튼을 기기가 먼저 받으므로 뺀다
+const DRILL=[['ArrowDown','아래 버튼'],['ArrowUp','위 버튼'],['ArrowRight','오른쪽 버튼'],['ArrowLeft','왼쪽 버튼'],['Enter','가운데 확인 버튼'],...(self.Native?[]:[['Back','뒤로 버튼']])],PADS={ArrowUp:'M50 12l9 12H41z',ArrowDown:'M50 72l9-12H41z',ArrowLeft:'M20 42l12-9v18z',ArrowRight:'M80 42l-12-9v18z'};
+const practice=(word)=>{
+  const o=$('opt'),end=drill>=DRILL.length,k=end?'':DRILL[drill][0],on=x=>x===k?R:'#d9d2ca';
+  $('ttl').textContent=end?'리모컨 연습 끝':`리모컨 연습 ${drill+1}/${DRILL.length}`;
+  const t=end?'다 하셨어요. 아주 잘하셨어요':DRILL[drill][1]+'을 눌러 보세요';
+  o.innerHTML=`<div id="drill">${svg(`<rect x="14" y="2" width="72" height="96" rx="16" fill="${W}"/>${Object.keys(PADS).map(x=>`<path d="${PADS[x]}" fill="${on(x)}"/>`).join('')}<circle cx="50" cy="42" r="12" fill="${on('Enter')}"/><circle cx="34" cy="86" r="7" fill="${on('Back')}"/><path d="M37 86h-6M33 83l-3 3 3 3" stroke-width="2"/>`)}<strong>${t}</strong><em>${esc(word)}</em></div>`;
+  o.scrollTop=0;talk((word?word+' ':'')+t);
+};
+const drilled=(e)=>{
+  const k=['Escape','GoBack','BrowserBack'].includes(e.key)?'Back':e.key===' '?'Enter':e.key,is=DRILL.find(x=>x[0]===k);
+  if(drill>=DRILL.length){if(k==='Enter'||k==='Back')home();return}
+  if(k===DRILL[drill][0]){drill++;practice(drill<DRILL.length?'잘하셨어요.':'')}else practice(is?'방금 것은 '+is[1]+'이에요.':'그 버튼은 여기서 쓰지 않아요.');
+};
+let sure='';
+const setup=()=>{
+  drill=-1;
+  const o=$('opt'),el=(p,tag,t,f)=>{const x=document.createElement(tag);x.textContent=t;if(f)x.onclick=f;p.append(x);return x},row=()=>{const d=el(o,'div','');d.className='row';return d};
+  bare();$('grid').hidden=$('tip').hidden=true;$('home').hidden=o.hidden=false;$('ttl').textContent='설정 (가족용)';o.innerHTML='';
+  el(o,'h2','우리 집 말');el(o,'p','가족 이름이나 자주 하시는 말을 8개까지 넣으면 첫 화면에 단추가 생깁니다. 이 기기에만 저장됩니다.');
+  cfg.mine.forEach(w=>{const d=row();el(d,'span',w);el(d,'button',sure===w?'정말 지우기':'지우기',()=>{if(sure===w){cfg.mine=cfg.mine.filter(x=>x!==w);sure='';keep();relist()}else sure=w;setup()})});
+  if(cfg.mine.length<8){
+    const f=el(o,'form','');f.className='row';const i=el(f,'input','');i.maxLength=20;i.placeholder='예: 큰애 불러 주세요';i.setAttribute('aria-label','새로 넣을 말');el(f,'button','넣기');
+    f.onsubmit=e=>{e.preventDefault();const w=i.value.trim();if(!w||cfg.mine.includes(w))return;cfg.mine.push(w);sure='';relist();if(!keep())i.placeholder='저장하지 못했습니다';setup()};
+  }
+  el(o,'h2','화면 모양');el(o,'p','채널처럼 보기는 텔레비전 채널을 돌리듯 한 번에 하나만 크게 나옵니다. 들어가는 메뉴가 없어 그림판이 어려우실 때 좋습니다.');
+  const m=row();[['그림판',false],['채널처럼 보기',true]].forEach(([t,v])=>{el(m,'button',t,()=>{cfg.one=v;chAt=0;keep();setup()}).className=cfg.one===v?'on':''});
+  el(m,'button','글씨 쓰기 단추: '+(cfg.pen?'켬':'끔'),()=>{cfg.pen=!cfg.pen;keep();setup()}).className=cfg.pen?'on':'';
+  el(o,'h2','리모컨');el(o,'p','화면에 나온 버튼을 하나씩 눌러 보며 익힙니다. 리모컨이 잘 연결됐는지도 확인됩니다.');el(row(),'button','리모컨 연습 시작',()=>{drill=0;practice('')});
+  el(o,'h2','버튼 하나로 고르기');el(o,'p','칸이 차례로 켜집니다. 원하는 칸이 켜졌을 때 화면 아무 데나 누르거나 리모컨 확인을 누릅니다. 켜 두면 글씨 쓰기와 글자판은 감춥니다.');
+  const d=row();[['끄기',0],['2초마다',2000],['3초마다',3000],['5초마다',5000]].forEach(([t,v])=>{el(d,'button',t,()=>{cfg.scan=v;keep();setup()}).className=cfg.scan===v?'on':''});
+  if(cfg.scan){const e=row();el(e,'button','켜질 때 읽어주기: '+(cfg.voice?'켬':'끔'),()=>{cfg.voice=!cfg.voice;keep();setup()}).className=cfg.voice?'on':'';el(o,'p','읽어주는 소리를 부탁하는 말로 착각할 수 있으니, 화면이 잘 안 보이실 때만 켜세요.')}
+  if(!self.Native){el(o,'h2','그 밖에');const e=row();el(e,'button','종이판 인쇄',()=>{paper();print()});el(e,'button','입모양 말 학습',()=>{location.href='mouth/learn.html'})}
+};
+$('toOpt').onclick=()=>{sure='';setup()};
 draw();
 
 // 리모컨: 방향 버튼으로 칸을 옮기고 확인으로 고른다. 화면을 만지면 테두리를 없앤다
 const spots=()=>[...document.querySelectorAll('button')].filter(b=>b.offsetWidth);
 const go=b=>{document.body.classList.add('remote');b?.focus({preventScroll:true})};
-const start=()=>go(!$('say').hidden?$('ok'):!$('type').hidden?$('keys').querySelector('button'):$('grid').hidden?$('home'):$('grid').querySelector('button'));
+const start=()=>go(!$('say').hidden?$('ok'):!$('type').hidden?$('keys').querySelector('button'):!$('opt').hidden||$('grid').hidden?$('home'):$('grid').querySelector('button'));
 const move=(x,y)=>{
   const now=document.activeElement;if(!spots().includes(now)||!document.body.classList.contains('remote')){start();return}
   // 그 방향에 있는 단추 중 옆으로 덜 벗어나고 가까운 것
@@ -230,6 +379,7 @@ const move=(x,y)=>{
   const best=spots().filter(b=>b!==now).map(b=>[far(b),b]).sort((p,q)=>p[0]-q[0])[0];if(best&&best[0]<Infinity)go(best[1]);
 };
 const press=()=>{
+  if(!$('ch').hidden){flip(0);if(!$('say').hidden)start();return}
   const b=document.activeElement;if(!spots().includes(b)||!document.body.classList.contains('remote')){start();return}
   const k=b.dataset.k,key=$('keys').contains(b),hint=$('hint').contains(b);
   if(key)b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));else b.click();
@@ -238,10 +388,20 @@ const press=()=>{
 };
 let keyAt=0,keyWas='';
 addEventListener('keydown',e=>{
-  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],ok=e.key==='Enter',out=['Escape','GoBack','BrowserBack'].includes(e.key);if(!d&&!ok&&!out)return;
+  if(e.target.matches('input')||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(drill>=0){e.preventDefault();const n=Date.now();if(e.repeat||n-keyAt<350)return;keyAt=n;drilled(e);return}
+  // 숫자 버튼이 있는 리모컨: 그 번호의 칸을 고른다. 0은 처음으로
+  const num=/^[0-9]$/.test(e.key)&&$('type').hidden&&$('opt').hidden&&$('say').hidden&&$('memo').hidden;
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],ChannelUp:[0,-1],ChannelDown:[0,1],PageUp:[0,-1],PageDown:[0,1]}[e.key],ok=e.key==='Enter'||e.key===' ',out=['Escape','GoBack','BrowserBack'].includes(e.key);if(!d&&!ok&&!out&&!num)return;
   e.preventDefault();
   // 손이 떨려 두 번 눌리거나 오래 눌린 것은 한 번으로 본다
   const n=Date.now();if(e.repeat||n-keyAt<(e.key!==keyWas?120:d?200:350))return;keyAt=n;keyWas=e.key;
+  if(num){
+    const k=+e.key;if(!k){home();start();return}
+    if(!$('ch').hidden){if(k<=channels().length){chAt=k-1;said=false;channel();scan()}}else if(k<=cells().length){pick(k-1);start()}
+    return;
+  }
+  if(!$('ch').hidden){if(d){flip(d[0]+d[1]);scan()}else if(ok)flip(0);if(!$('say').hidden)start();return}
   if(d)move(...d);else if(ok)press();else if(!$('home').hidden){home();start()}
 });
 addEventListener('pointerdown',e=>{if(e.isTrusted)document.body.classList.remove('remote')},true);
@@ -251,7 +411,7 @@ const mark=t=>(t.match(/\(아이보드 ([^)]+)\)/)||[])[1];
 const renew=async()=>{
   try{
     const res=await fetch(location.pathname+'?'+Date.now(),{cache:'no-store'}),v=res.ok&&mark(await res.text());
-    if(!v||v===mark($('tip').textContent)||sessionStorage.renewed===v||cat||$('grid').hidden||typed.length||lines.length)return;
+    if(!v||v===mark($('tip').textContent)||sessionStorage.renewed===v||cat||$('grid').hidden&&$('ch').hidden||typed.length||lines.length)return;
     sessionStorage.renewed=v;location.replace(location.pathname+'?'+Date.now());
   }catch{}
 };

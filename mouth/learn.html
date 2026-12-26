@@ -22,10 +22,12 @@ button:disabled{opacity:.45}nav{display:flex;flex-wrap:wrap;gap:6px}nav .on{back
 /* 어머니가 쓰는 큰 화면: learn.html?use */
 .full{grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);grid-template-rows:minmax(0,1fr)}.full header,.full h2,.full p:not(#msg):not(.why){display:none}
 @media(max-aspect-ratio:1/1){.full{height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:26vh minmax(0,1fr)}}
-.full #side{padding:8px}.full #msg{font-size:clamp(26px,5.5vmin,52px);text-align:center;background:none}.full .go{font-size:clamp(28px,6vmin,56px);min-height:22vh}.full .again .go{min-height:64px;font-size:24px}
+.full #side{padding:8px}.full #msg{font-size:clamp(26px,5.5vmin,52px);text-align:center;background:none}.full .go{font-size:clamp(28px,6vmin,56px);min-height:22vh}.full .go{flex:1}
+.full .low{min-height:15vh;font-size:clamp(24px,4.5vmin,44px);border:4px solid #1b1613;background:#fff}
 .full .pick{flex:1;font-size:clamp(28px,6vmin,56px)}.full .pick.one{flex:2;font-size:clamp(40px,10vmin,96px)}.full #cue{font-size:5vmin}
 .remote :focus{outline:7px solid #c8102e;outline-offset:-1px;box-shadow:inset 0 0 0 6px #fff;position:relative;z-index:1}
-small{font-size:14px}[hidden]{display:none!important}
+small{font-size:16px}details{background:#efe9e2;border-radius:14px;padding:10px 14px}summary{font-weight:800;cursor:pointer}
+#cue i{display:block;height:14px;margin-top:8px;border-radius:7px;background:#1b1613;transform-origin:left;animation:left linear forwards}@keyframes left{to{transform:scaleX(0)}}[hidden]{display:none!important}
 </style></head><body>
 <header><h1>입모양 말 학습</h1>
 <label>누구 <select id="who"><option value="test">가족 연습용</option><option value="mom">어머니</option></select></label>
@@ -34,7 +36,7 @@ small{font-size:14px}[hidden]{display:none!important}
 <div id="side"><p id="msg" aria-live="polite"></p><div id="body" style="display:contents"></div></div>
 <script type="module">
 import{openCamera,cameras,useCamera}from'./camera.js';
-import{clean,rank,check,limit}from'./match.js';
+import{clean,rank,check,limit,ended}from'./match.js';
 const $=i=>document.getElementById(i),START=['목이 말라요','아파요','가래 빼 주세요','화장실 가고 싶어요','간호사 불러 주세요'],WANT=5,KEEP=30,REST=1000,TALK=6000;
 const sleep=t=>new Promise(r=>setTimeout(r,t));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -47,8 +49,14 @@ let who='test',box,tab=full?'use':'words',on=false,busy=false,sure='';
 const load=()=>{try{const b=JSON.parse(localStorage['mouth-'+who]);if(b&&b.data)return b}catch{}return{data:Object.fromEntries(START.map(w=>[w,[]])),exams:[]}};
 const save=()=>{try{localStorage['mouth-'+who]=JSON.stringify(box);return true}catch{msg('저장하지 못했습니다. 기기의 저장 공간을 확인하세요.');return false}};
 try{who=localStorage['mouth-who']||'test'}catch{}
+const NAME={test:'가족 연습용',mom:'어머니'};
+// 그림판이 있는 곳. maooam.com/mouse 에서는 한 칸 위가 다른 사이트다
+const BOARD=location.pathname.startsWith('/mouse')?'/eye/':'../';
 const msg=t=>{$('msg').textContent=t||''};
 const words=()=>Object.keys(box.data),ready=()=>words().filter(w=>box.data[w].length>=3);
+// 짧은 신호음: 화면을 안 봐도 시작과 끝을 안다
+let sound=null;
+const beep=f=>{try{sound=sound||new AudioContext();sound.resume();const o=sound.createOscillator(),g=sound.createGain(),t=sound.currentTime;o.frequency.value=f;g.gain.value=.2;o.connect(g);g.connect(sound.destination);o.start(t);o.stop(t+.15)}catch{}};
 
 let bag=null,hint='',lax=false;
 // 자세와 밝기가 맞을 때까지 소리로 알리며 기다린다. 10초 안에 못 맞추면 그대로 하고, 한 번 맞출 때까지는 다시 기다리지 않는다
@@ -60,12 +68,13 @@ const settle=async()=>{
     if(hint!==told){told=hint;await say(hint)}await sleep(300);
   }
 };
-// 한 번 말하기를 읽는다: 가만히 있는 1초, 말하는 6초
+// 한 번 말하기를 읽는다: 가만히 있는 1초, 말하는 동안은 길어야 6초. 입이 2초 쉬면 끝난 것으로 본다
 const read=async t=>{
   $('cue').hidden=false;$('cue').className='';$('cue').textContent=(t?t+' · ':'')+'준비';
   await sleep(500);const rest=bag=[];await sleep(REST);
-  $('cue').className='talk';$('cue').textContent=t?t+' · 지금!':'지금 말하세요';
-  const talk=bag=[];await sleep(TALK);bag=null;$('cue').hidden=true;return clean(rest,talk);
+  $('cue').className='talk';$('cue').textContent=t?t+' · 지금!':'지금 말하세요';const left=el('i','');left.style.animationDuration=TALK+'ms';$('cue').append(left);beep(880);
+  const talk=bag=[],end=Date.now()+TALK;while(Date.now()<end&&!ended(rest,talk))await sleep(150);
+  bag=null;beep(520);$('cue').hidden=true;return clean(rest,talk);
 };
 const run=async f=>{if(busy)return;if(!on){msg('먼저 카메라를 켜 주세요.');return}busy=true;lock();try{const p=f();if(document.body.classList.contains('remote'))aim();await p}finally{busy=false;$('cue').hidden=true;show()}};
 const lock=()=>document.querySelectorAll('nav button,#who,#body button').forEach(b=>{b.disabled=!b.dataset.stop});
@@ -91,19 +100,23 @@ const PAGE={
   },
   learn(b){
     const left=words().flatMap(w=>Array(Math.max(0,WANT-box.data[w].filter(x=>x.day===today()).length)).fill(w)).length;
-    b.append(el('h2','녹화'),el('p','단어를 듣고, 초록색으로 바뀌면 소리 없이 입모양으로 말합니다. 다 말하면 입을 편하게 둡니다. 되도록 앉아서 합니다. 콧줄이 입꼬리나 입 앞을 지나면 잘 안 맞습니다. 줄은 만지지 말고, 옮겨 붙이는 것은 간호사에게 부탁하세요. 다른 날, 다른 밝기에서도 녹화하면 더 잘 맞습니다.'));
-    const g=el('button',left?'10개 녹화하기':'오늘 몫은 끝났어요 (더 하기)',{className:'go'});g.onclick=()=>run(async()=>{
+    b.append(el('h2','녹화 · '+NAME[who]),el('p','말을 듣고, 삐 소리와 함께 초록색이 되면 입모양으로 말합니다.'));
+    const h=el('details','');h.append(el('summary','잘 맞게 하는 요령'));['다 말하면 입을 편하게 둡니다. 2초 뒤 저절로 넘어갑니다.','되도록 앉아서 합니다.','콧줄이 입꼬리나 입 앞을 지나면 잘 안 맞습니다. 줄은 만지지 말고, 옮겨 붙이는 것은 간호사에게 부탁하세요.','다른 날, 다른 밝기에서도 녹화하면 더 잘 맞습니다.'].forEach(t=>h.append(el('p',t)));
+    const g=el('button',left?'10개 녹화하기':'오늘 몫은 끝났어요 (더 하기)',{className:'go'}),few=el('button','힘드시면 5개만');
+    const rec=max=>run(async()=>{
       let stop=false,n=0,fail=0;const s=el('button','그만하기');s.dataset.stop='1';s.onclick=()=>{stop=true;s.textContent='이번 것만 하고 멈춥니다'};b.prepend(s);let prev='';
-      while(n<10&&!stop){
+      while(n<max&&!stop){
         // 가장 적게 녹화한 단어부터. 같은 단어가 이어지지 않게 한다
         const l=words().filter(w=>w!==prev||words().length===1).sort((a,b)=>box.data[a].length-box.data[b].length||Math.random()-.5),w=l[0];if(!w)break;
-        await settle();msg(`${n+1}번째: ${w}`);$('cue').hidden=false;$('cue').className='';$('cue').textContent=w;await say(w);
+        await settle();msg(`${n+1}/${max}: ${w}`);$('cue').hidden=false;$('cue').className='';$('cue').textContent=w;await say(w);
         const r=await read(w);
         if(r.why){msg(r.why);await sleep(1800);if(++fail>=4){msg(r.why+' 여러 번 안 읽혀서 멈췄습니다. 자리와 밝기를 바꾸고 다시 해보세요.');return}continue}
-        fail=0;lastWord=w;box.data[w]=[...box.data[w],{...r,day:today()}].slice(-KEEP);if(!save())return;n++;prev=w;
+        fail=0;lastWord=w;box.data[w]=[...box.data[w],{...r,day:today()}].slice(-KEEP);if(!save())return;n++;prev=w;$('cue').hidden=false;$('cue').className='talk';$('cue').textContent='잘 됐어요 · '+n+'/'+max;await sleep(900);
       }
       msg(n+'개를 녹화했습니다. 잠시 쉬세요.');
-    });b.append(g);
+    });g.onclick=()=>rec(10);few.onclick=()=>rec(5);b.append(g,few,h);
+    // 브라우저가 공간이 모자라다고 기록을 지우지 않게 부탁해 둔다
+    navigator.storage?.persist?.().catch(()=>{});
     const c=ready().length>1?check(box.data):null;
     words().forEach(w=>{const n=box.data[w].length,q=c&&c.per[w],d=el('div','',{className:'row'}),k=el('div','',{className:'bar'}),i=el('i','');i.style.width=Math.min(100,n/WANT*100)+'%';k.append(i);d.append(el('span',w),k,el('span',n+'번'+(q?` · ${q.n}번 중 ${q.ok}번 맞음`:'')));b.append(d)});
     const u=el('button','방금 녹화한 것 하나 지우기');u.disabled=!undo();u.onclick=()=>{const w=undo();if(w){box.data[w].pop();lastWord='';save();msg(w+'의 마지막 녹화를 지웠습니다.');show()}};b.append(u);
@@ -113,23 +126,24 @@ const PAGE={
     }
   },
   exam(b){
-    b.append(el('h2','시험'),el('p','20번 말해서 몇 번 맞히는지 봅니다. 녹화한 날과 다른 날에 해야 믿을 만합니다. 시험한 것은 학습에 넣지 않습니다.'));
-    const w=ready(),g=el('button','20번 시험하기',{className:'go'});g.disabled=w.length<2;
+    b.append(el('h2','시험 · '+NAME[who]),el('p','20번 말해서 몇 번 맞히는지 봅니다. 힘들면 그만했다가 같은 날 이어서 해도 됩니다. 녹화한 날과 다른 날에 해야 믿을 만합니다. 시험한 것은 학습에 넣지 않습니다.'));
+    const w=ready(),key=today()+w.map(x=>x+box.data[x].length),old=box.part&&box.part.key===key?box.part:null,g=el('button',old?`이어서 시험하기 (${20-old.n}번 남음)`:'20번 시험하기',{className:'go'});g.disabled=w.length<2;
     if(w.length<2)b.append(el('p','단어 두 개 이상을 3번 이상 녹화해야 시험할 수 있습니다.'));
     g.onclick=()=>run(async()=>{
       let stop=false;const s=el('button','그만하기');s.dataset.stop='1';s.onclick=()=>{stop=true;s.textContent='이번 것만 하고 멈춥니다'};b.prepend(s);
-      const same=w.some(x=>box.data[x].some(r=>r.day===today())),data=Object.fromEntries(w.map(x=>[x,box.data[x]])),list=[];
+      const same=w.some(x=>box.data[x].some(r=>r.day===today())),data=Object.fromEntries(w.map(x=>[x,box.data[x]])),list=old?[...old.list]:[];
       while(list.length<20)list.push(...[...w].map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]));
-      let n=0,ok=0,top3=0,miss=0;const mix={};
-      for(const x of list.slice(0,20)){
-        if(stop)break;
+      let{n,ok,top3,miss}=old||{n:0,ok:0,top3:0,miss:0};const mix=old?{...old.mix}:{};
+      for(const x of list.slice(n,20)){
+        box.part={key,n,ok,top3,miss,mix:{...mix},list:list.slice(0,20)};if(n)save();if(stop)break;
         await settle();msg(`${n+1}/20 · 맞음 ${ok}`);$('cue').hidden=false;$('cue').className='';$('cue').textContent=x;await say(x);let r=await read(x);
         if(r.why){msg(r.why+' 한 번만 더 해볼게요.');await sleep(1500);r=await read(x)}
         n++;if(r.why){miss++;continue}
         const l=rank(r,data);if(l[0].word===x)ok++;else mix[x+' → '+l[0].word]=(mix[x+' → '+l[0].word]||0)+1;if(l.slice(0,3).some(q=>q.word===x))top3++;
       }
-      if(n){box.exams.push({day:today(),n,ok,top3,miss,words:w.length,same,mix:Object.entries(mix)});save()}
-      msg(n?'시험이 끝났습니다.':'');
+      if(n<20){msg('여기까지 저장했습니다. 오늘 안에 이어서 할 수 있습니다.');return}
+      delete box.part;{box.exams.push({day:today(),n,ok,top3,miss,words:w.length,same,mix:Object.entries(mix)});save()}
+      msg('시험이 끝났습니다.');
     });b.append(g);
     [...box.exams].reverse().slice(0,5).forEach((e,i)=>{
       const p=e.ok/e.n,t=e.n<20?'20번을 다 해야 판단할 수 있습니다.':p>=.8&&e.same?'잘 맞습니다. 녹화를 더 하지 말고 다른 날 한 번 더 시험해서 같은 결과면 통과입니다.':p>=.8?'통과입니다. 쓰기로 넘어가도 됩니다.':p>=.5?'헷갈린 단어를 바꾸거나 더 녹화해 보세요.':'이 단어들로는 어렵습니다. 아, 우, 이처럼 간단한 입모양을 약속해 쓰는 쪽이 낫습니다.';
@@ -138,21 +152,25 @@ const PAGE={
     });
   },
   use(b){
-    b.append(el('h2','쓰기'));const w=ready(),g=el('button','입모양으로 말하기',{className:'go'});g.disabled=w.length<2;
-    b.append(el('p',w.length<2?'단어 두 개 이상을 3번 이상 녹화해야 쓸 수 있습니다.':'누르고 초록색이 되면 입모양으로 말합니다. 소리는 안 나도 됩니다. 비슷한 말 세 개 중에서 맞는 것을 고르면 소리로 말합니다.',{className:w.length<2?'why':''}));if(!guess||!full)b.append(g);
+    b.append(el('h2','쓰기 · '+NAME[who]));const w=ready(),g=el('button','입모양으로 말하기',{className:'go'});g.disabled=w.length<2;
+    b.append(el('p',w.length<2?'단어 두 개 이상을 3번 이상 녹화해야 쓸 수 있습니다.':'누르고 초록색이 되면 입모양으로 말합니다. 소리는 안 나도 됩니다. 비슷한 말 세 개 중에서 맞는 것을 고르면 소리로 말합니다.',{className:w.length<2?'why':''}));if(full&&who!=='mom')b.append(el('p','지금은 가족 연습용 기록입니다. 어머니 기록이 없거나 모자랍니다.',{className:'why',style:'background:#ffe27a;border-radius:14px;padding:10px 14px;font-weight:800'}));if(!guess||!full)b.append(g);
     if(!full)b.append(el('a','어머니가 쓰실 큰 화면 열기',{href:'?use',style:'color:#0b4fb3;font-weight:800;padding:8px 0'}));
-    b.append(el('small','틀릴 수 있습니다. 숨이 차거나 급할 때는 쓰지 말고 호출벨이나 119를 쓰세요.'+(full?` (${who==='mom'?'어머니':'가족 연습용'} 기록)`:'')));
+    b.append(el('small','틀릴 수 있습니다. 숨이 차거나 급할 때는 쓰지 말고 호출벨이나 119를 쓰세요.'+(full&&who==='mom'?' (어머니 기록)':'')));
     if(guess){
       // 맞다고 고른 것은 다시 배운다. 셋 다 아니면 나머지에서 골라 바로 가르친다
-      const pick=(t,o)=>{const p=el('button',t,o);p.onclick=()=>{box.data[t]=[...box.data[t],{...guess.r,day:today()}].slice(-KEEP);lastWord='';save();guess=null;msg('"'+t+'"');say(t);show()};b.append(p)};
+      const pick=(t,o)=>{const p=el('button',t,o);p.onclick=()=>{box.data[t]=[...box.data[t],{...guess.r,day:today()}].slice(-KEEP);lastWord=picked=t;save();guess=null;msg('"'+t+'"');say(t);show()};b.append(p)};
       if(guess.none)words().filter(t=>!guess.l.some(q=>q.word===t)).forEach(t=>pick(t));else guess.l.forEach((q,i)=>pick(q.word,{className:i||!guess.sure?'pick':'pick one'}));
-      const more=!guess.none&&words().length>guess.l.length,x=el('button',more?'다 아니에요':'여기에도 없어요');
+      const more=!guess.none&&words().length>guess.l.length,x=el('button',more?'다 아니에요':'여기에도 없어요',{className:'low'});
       x.onclick=()=>{if(more){guess.none=true;msg('무슨 말이었나요? 고르면 배웁니다.')}else{guess=null;msg('다시 말하거나 그림판을 써 주세요.')}show()};b.append(x);
+    }else{
+      // 잘못 고른 것을 그대로 배우면 점점 틀리므로 바로 되돌릴 수 있게 한다
+      if(picked&&undo()===picked){const u=el('button','잘못 골랐어요',{className:'low'});u.onclick=()=>{box.data[picked].pop();picked=lastWord='';save();self.speechSynthesis?.cancel();msg('방금 고른 것을 지웠습니다. 다시 해 주세요.');show()};b.append(u)}
+      if(full){const u=el('button','그림판으로',{className:'low'});u.onclick=()=>{location.href=BOARD};b.append(u)}
     }
-    g.onclick=()=>{guess=null;run(async()=>{msg('');await settle();const r=await read('');if(r.why){msg(r.why);return}const l=rank(r,Object.fromEntries(w.map(x=>[x,box.data[x]])));const sure=l[0].d<=limit(box.data[l[0].word]);guess={r,sure,l:l.slice(0,3)};msg(sure?'이 말이 맞습니까?':'잘 모르겠어요. 이 중에 있습니까?')})};
+    g.onclick=()=>{guess=null;picked='';run(async()=>{msg('');await settle();const r=await read('');if(r.why){msg(r.why);return}const l=rank(r,Object.fromEntries(w.map(x=>[x,box.data[x]])));const sure=l[0].d<=limit(box.data[l[0].word]);guess={r,sure,l:l.slice(0,3)};msg(sure?'이 말이 맞습니까?':'잘 모르겠어요. 이 중에 있습니까?');keyAt=tapAt=Date.now()+300})};
   }
 };
-let guess=null,lastWord='';
+let guess=null,lastWord='',picked='',tapAt=0;
 // 방금 녹화한 단어: 오늘 녹화한 것 중 마지막에 저장한 것
 const undo=()=>lastWord&&box.data[lastWord]&&box.data[lastWord].length?lastWord:'';
 const show=()=>{
@@ -160,8 +178,8 @@ const show=()=>{
   $('body').innerHTML='';const f=$('body');PAGE[tab](f);
   if(document.body.classList.contains('remote'))aim();
 };
-$('nav').onclick=e=>{const t=e.target.dataset.t;if(!t||busy)return;tab=t;guess=null;sure='';msg('');show()};
-$('who').onchange=()=>{who=$('who').value;try{localStorage['mouth-who']=who}catch{}box=load();guess=null;lastWord='';sure='';msg('');show()};
+$('nav').onclick=e=>{const t=e.target.dataset.t;if(!t||busy)return;tab=t;guess=null;sure=picked='';msg('');show()};
+$('who').onchange=()=>{who=$('who').value;try{localStorage['mouth-who']=who}catch{}box=load();guess=null;lastWord=picked='';sure='';msg('');show()};
 $('on').onclick=async()=>{
   $('on').disabled=true;msg('준비 중입니다. 처음에는 14MB쯤 받아서 1분 정도 걸릴 수 있습니다.');
   const why=await openCamera($('draw'),x=>{hint=x.hint||'';if(bag)bag.push(x)});msg(why||'입술에 선이 따라다니면 준비된 것입니다.');$('on').disabled=false;if(!why){on=true;$('on').hidden=true;if(!busy)show()}
@@ -175,11 +193,16 @@ addEventListener('keydown',e=>{
   const d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key],ok=e.key==='Enter',out=['Escape','GoBack','BrowserBack'].includes(e.key),mic=['BrowserSearch','LaunchAssistant'].includes(e.key);if(!d&&!ok&&!out&&!mic)return;
   e.preventDefault();const n=Date.now();if(e.repeat||n-keyAt<(e.key!==keyWas?120:d?200:350))return;keyAt=n;keyWas=e.key;
   if(mic){if(tab==='use'&&!busy){guess=null;show();$('body').querySelector('.go').click()}return}
-  if(out){if(guess){guess=null;msg('');show()}else if(full&&!busy)location.href='../';return}
+  if(out){if(guess){guess=null;msg('');show()}else if(full&&!busy)location.href=BOARD;return}
   const l=spots(),i=l.indexOf(document.activeElement);if(i<0||!document.body.classList.contains('remote')){aim();return}
   if(d)aim(l[i+d]||l[i]);else l[i].click();
 });
 addEventListener('pointerdown',e=>{if(e.isTrusted)document.body.classList.remove('remote')},true);
-box=load();show();
+// 손이 떨려 두 번 눌린 것은 한 번으로 본다. 후보가 막 나온 순간에 눌린 것도 버린다
+addEventListener('click',e=>{if(!e.isTrusted||!e.detail||!e.target.closest('button'))return;const n=Date.now();if(n-tapAt<500){e.preventDefault();e.stopImmediatePropagation();return}tapAt=n},true);
+box=load();
+// 큰 화면은 어머니 기록을 먼저 쓴다. 아직 모자라면 고른 기록을 쓰고 그렇다고 알린다
+if(full&&who!=='mom'){const now=who,mine=box;who='mom';box=load();if(ready().length<2){who=now;box=mine}}
+show();
 if(full){document.body.className='full remote';aim();$('on').click()}
 </script></body></html>
