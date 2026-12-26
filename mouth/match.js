@@ -51,10 +51,10 @@ export const rank=(one,data)=>Object.keys(data).filter(w=>data[w].length>1).map(
 // 배운 말로 볼 수 있는 가장 먼 거리: 그 말의 기록끼리 벌어진 정도보다 넉넉하게. 매번 똑같이 말하기는 어렵고, 어차피 확인을 눌러야 소리가 난다. 기록이 셋은 있어야 한다
 export const limit=list=>1.5*Math.max(...list.map(x=>near(x,list.filter(y=>y!==x))));
 
-// 모아둔 기록을 하나씩 빼고 맞혀 본다. 여러 날 녹화했으면 같은 날 기록은 모두 빼서 더 엄하게 본다
+// 말마다 최근 기록 10개를 하나씩 빼고 맞혀 본다 (모두 하면 태블릿이 몇 초씩 멈춘다). 여러 날 녹화했으면 같은 날 기록은 모두 빼서 더 엄하게 본다
 export const check=data=>{
   const days=new Set(Object.values(data).flat().map(x=>x.day)),byDay=days.size>1,mix={},per={};let n=0,ok=0,top3=0;
-  for(const w of Object.keys(data))for(const x of data[w]){
+  for(const w of Object.keys(data))for(const x of data[w].slice(-10)){
     const rest={};for(const k of Object.keys(data))rest[k]=data[k].filter(y=>y!==x&&(!byDay||y.day!==x.day));
     const r=rank(x,rest);if(r.length<2||!r.some(q=>q.word===w))continue;
     n++;const p=per[w]=per[w]||{n:0,ok:0};p.n++;if(r[0].word===w){ok++;p.ok++}else{const k=w+' → '+r[0].word;mix[k]=(mix[k]||0)+1}

@@ -1,7 +1,10 @@
 // 카메라를 켜고 화면마다 입술 점을 찾아 알려준다. 영상은 저장하거나 보내지 않는다
 const OUT=[61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185],IN=[78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191];
 const cam=document.createElement('video');cam.playsInline=cam.muted=true;
-let eye=null,last=-1;
+let eye=null,last=-1,opening=false,seen=0,lock=null;
+// 쓰는 동안 화면이 꺼지지 않게 한다. 다른 앱에 다녀오면 풀리므로 다시 건다
+const awake=()=>{seen=performance.now();if(!document.hidden&&cam.srcObject)navigator.wakeLock?.request('screen').then(l=>{lock?.release();lock=l},()=>{})};
+document.addEventListener('visibilitychange',awake);
 const WHY={NotAllowedError:'카메라가 막혀 있습니다. 주소창 왼쪽 아이콘을 눌러 카메라를 허용한 뒤 다시 누르세요.',NotFoundError:'카메라를 찾지 못했습니다.',NotReadableError:'다른 앱이 카메라를 쓰고 있습니다. 그 앱을 닫고 다시 누르세요.',NoCamera:'이 창에서는 카메라를 쓸 수 없습니다. 크롬이나 사파리에서 https 주소로 열어 주세요.'};
 // 눈 사이 거리로 나누어 카메라와의 거리가 달라도 같은 값이 나오게 한다: 안쪽 벌림, 바깥 벌림, 너비, 안쪽 너비, 턱
 const measure=(p,w,h)=>{const d=(a,b)=>Math.hypot((p[a].x-p[b].x)*w,(p[a].y-p[b].y)*h),e=d(33,263);return[d(13,14),d(0,17),d(61,291),d(78,308),d(1,152)].map(v=>v/e)};
@@ -23,13 +26,13 @@ export const advice=(p,w,h,light)=>{
 };
 // 연결된 카메라 [{id,name,on}]. 이름은 카메라를 켠 뒤에 나온다
 export const cameras=async()=>{const now=cam.srcObject?.getVideoTracks()[0]?.getSettings().deviceId;return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput').map((d,i)=>({id:d.deviceId,name:d.label||'카메라 '+(i+1),on:d.deviceId===now}))};
-const open=async v=>{
+const open=async v=>{opening=true;try{
   cam.srcObject?.getTracks().forEach(t=>t.stop());
   const s=await navigator.mediaDevices.getUserMedia({video:{...v,width:{ideal:640},height:{ideal:480}},audio:false});
   // 쓰는 도중 외부 카메라 선이 빠지면 앞 카메라로 돌아온다
   s.getVideoTracks()[0].onended=()=>connect().catch(console.error);
   cam.srcObject=s;await cam.play();
-};
+}finally{opening=false}};
 // 앞 카메라를 켜고, 전에 고른 카메라가 연결돼 있으면 그것으로 바꾼다. 번호는 바뀔 수 있어 이름으로 기억한다
 const connect=async()=>{
   await open({facingMode:'user'});let name='';try{name=localStorage['mouth-cam']}catch{}
@@ -50,12 +53,19 @@ export const openCamera=async(cv,each)=>{
     console.error(e);if(cam.srcObject)cam.srcObject.getTracks().forEach(t=>t.stop());
     return WHY[e&&e.name]||'준비하지 못했습니다. 인터넷을 확인하고 다시 누르세요.';
   }
-  const g=cv.getContext('2d'),tip=document.createElement('div'),dot=document.createElement('canvas'),k=dot.getContext('2d',{willReadFrequently:true});let next=0,was='',hint='';
+  const g=cv.getContext('2d'),tip=document.createElement('div'),dot=document.createElement('canvas'),k=dot.getContext('2d',{willReadFrequently:true});let next=0,retry=0,was='',hint='';
   dot.width=dot.height=8;tip.style.cssText='position:absolute;left:0;right:0;top:0;padding:10px;text-align:center;font-weight:800;font-size:22px;background:#fff;color:#c8102e';cv.after(tip);
   const loop=()=>{
     requestAnimationFrame(loop);
-    if(cam.readyState<2||cam.currentTime===last)return;last=cam.currentTime;
-    const t=performance.now(),w=cam.videoWidth,h=cam.videoHeight,p=eye.detectForVideo(cam,t).faceLandmarks[0];
+    const t=performance.now();
+    const track=cam.srcObject?.getVideoTracks()[0];
+    if(cam.readyState<2||cam.currentTime===last||track?.readyState!=='live'||track.muted){
+      // 다른 앱이 카메라를 가져가는 등 화면이 멈추면 알리고, 5초마다 다시 켜 본다
+      if(t-seen>2500&&!opening){tip.hidden=false;tip.textContent=hint='카메라가 멈췄어요. 다시 켜는 중이에요';each({t,f:null,hint});if(t>retry){retry=t+5000;connect().catch(()=>{})}}
+      return;
+    }
+    last=cam.currentTime;seen=t;
+    const w=cam.videoWidth,h=cam.videoHeight,p=eye.detectForVideo(cam,t).faceLandmarks[0];
     // 거울처럼 좌우를 뒤집어 그린다
     const D=self.devicePixelRatio||1,W=cv.clientWidth*D|0,H=cv.clientHeight*D|0;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
     const s=Math.min(W/w,H/h)||1;
@@ -70,5 +80,5 @@ export const openCamera=async(cv,each)=>{
     }
     each({t,f:p?measure(p,w,h):null,hint});
   };
-  loop();return'';
+  awake();loop();return'';
 };
