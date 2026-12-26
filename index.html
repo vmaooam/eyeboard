@@ -70,7 +70,7 @@ header .go{font-weight:800;font-size:22px;min-height:64px;padding:8px 22px}#toLi
 <header><h1 id="ttl">무엇이 필요하세요?</h1>
 <button id="toMemo" class="go">글씨 쓰기</button><button id="toType" class="go">글자판</button><button id="undo" class="go" hidden>한 번 지우기</button><button id="wipe" class="go" hidden>모두 지우기</button><button id="toLip" class="go" hidden>입모양</button><button id="home" class="go" hidden>처음으로</button><button id="toOpt" class="go">설정</button></header>
 <main><div id="quick"></div><div id="grid"></div><section id="say" hidden><span id="pic" style="display:contents"></span><strong id="msg" aria-live="polite"></strong><p id="note"></p><div><button id="ok">맞아요</button><button id="again">다시 듣기</button><button id="no">아니에요</button></div></section><section id="memo" hidden><canvas id="pad"></canvas></section><section id="type" hidden><div id="out" aria-live="polite"></div><div id="hint"></div><div id="keys"></div></section><section id="ch" hidden></section><section id="opt" hidden></section></main>
-<small id="tip">검은 테두리 칸은 누르면 소리가 나고, ▶ 칸은 안으로 들어갑니다. 숨쉬기 힘들어 보이거나 입술이 파래지면 화면을 쓰지 말고 바로 의료진이나 119를 부르세요. (아이보드 12월 26일 4번)</small>
+<small id="tip">검은 테두리 칸은 누르면 소리가 나고, ▶ 칸은 안으로 들어갑니다. 숨쉬기 힘들어 보이거나 입술이 파래지면 화면을 쓰지 말고 바로 의료진이나 119를 부르세요. (아이보드 12월 26일 5번)</small>
 <div id="paper"></div>
 <script>{
 const $=i=>document.getElementById(i),K='#1b1613',R='#d3122f',W='#fff',S='#f6c9a4',B='#2f6fd0';
@@ -95,7 +95,7 @@ const V=[
  ['목 관이 불편해요',neck(`<circle cx="50" cy="70" r="14" stroke="${R}" stroke-width="5"/>`),'관을 직접 빼거나 막지 말고 의료진에게 알려주세요.'],
  ['기침이 나요',face(open,`<path d="M74 66l18-8M76 73h19M74 80l18 8" stroke="${B}" stroke-width="5"/>`,'<path d="M34 46l8 4-8 3M66 46l-8 4 8 3"/>')]]},
 {n:'아파요',c:'#ffc05c',ask:1,i:face(sad,`<path d="M84 14l-8 12h10l-8 13" stroke="${R}" stroke-width="5"/>`,'<path d="M33 45l9 4M67 45l-9 4"/>'),t:[
- ['머리가 아파요',body([50,14])],['가슴이 아파요',body([50,42]),'가슴 통증은 급한 상황일 수 있습니다. 바로 의료진에게 알리고, 집이라면 119에 전화하세요.',1],['배가 아파요',body([50,59])],['허리가 아파요',body([39,57],[61,57])],['팔다리가 아파요',body([74,54],[42,82])]]},
+ ['머리가 아파요',body([50,14])],['가슴이 아파요',body([50,42]),'가슴 통증은 급한 상황일 수 있습니다. 바로 의료진에게 알리고, 집이라면 119에 전화하세요.',1],['배가 아파요',body([50,59])],['팔이 아파요',body([74,54])],['다리가 아파요',body([42,82])]]},
 {n:'자세 바꿔주세요',c:'#8fc7ff',i:bed+`<circle cx="24" cy="54" r="9" fill="${S}"/><path d="M35 63q0-13 14-13h26q12 0 12 13z" fill="${B}"/>`,t:[
  ['일으켜 주세요',bed+`<path d="M30 64V44q0-8 8-8t8 8v10h30q8 0 8 10z" fill="${B}"/><circle cx="38" cy="25" r="10" fill="${S}"/><path d="M68 42V14M59 23l9-10 9 10" stroke="${R}" stroke-width="5"/>`],
  ['눕혀 주세요',bed+`<circle cx="24" cy="54" r="9" fill="${S}"/><path d="M35 63q0-13 14-13h26q12 0 12 13z" fill="${B}"/><path d="M60 10v28M51 29l9 10 9-10" stroke="${R}" stroke-width="5"/>`],
@@ -178,7 +178,7 @@ addEventListener('click',e=>{
 // 채널처럼 보기: 텔레비전 채널처럼 한 번에 하나만 크게 보여준다. 위아래로 넘기고 확인을 누르면 말한다. 안으로 들어가는 메뉴가 없다
 let chAt=0,said=false;
 const find1=n=>{for(const x of V){if(x.n===n&&!x.t)return{n,i:x.i,c:x.c,note:x.note,u:x.u};for(const y of x.t||[])if(y[0]===n)return{n,i:y[1],c:x.c,note:y[2],u:y[3]}}};
-const ONE=['숨이 차요','가래 빼주세요','목이 말라요','소변 볼래요','대변 볼래요','돌려 눕혀 주세요','일으켜 주세요','더워요','추워요','머리가 아파요','배가 아파요','허리가 아파요','가슴이 아파요','가족이 보고 싶어요','고마워요, 사랑해요','간호사 불러주세요'];
+const ONE=['숨이 차요','가래 빼주세요','목이 말라요','소변 볼래요','대변 볼래요','돌려 눕혀 주세요','일으켜 주세요','더워요','추워요','머리가 아파요','배가 아파요','팔이 아파요','다리가 아파요','가슴이 아파요','가족이 보고 싶어요','고마워요, 사랑해요','간호사 불러주세요'];
 const channels=()=>[...ONE.map(find1),...cfg.mine.map(n=>({n,i:bubble,c:'#ffabcf'}))];
 const channel=()=>{
   const l=channels(),n=l.length;chAt=(chAt+n)%n;const x=l[chAt],a=l[(chAt+n-1)%n],b=l[(chAt+1)%n];
