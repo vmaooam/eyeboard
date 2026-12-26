@@ -12,13 +12,16 @@ export const advice=(p,w,h,light)=>{
   if(!p)return'얼굴이 안 보여요';
   const x=p.map(q=>q.x),y=p.map(q=>q.y),size=(Math.max(...y)-Math.min(...y)),{side,tilt}=turn(p,w,h);
   if(Math.min(...x)<0||Math.max(...x)>1||Math.min(...y)<0||Math.max(...y)>1)return'얼굴이 화면 밖으로 나갔어요';
-  if(size<.35)return'화면을 더 가까이 대 주세요';
-  if(Math.abs(side)>20)return'화면을 얼굴 정면으로 옮겨 주세요';
-  if(Math.abs(tilt)>25)return'화면 높이를 얼굴에 맞춰 주세요';
-  if(light<60)return'얼굴 쪽이 어두워요';
+  if(light<60)return'밝기가 부족해요. 얼굴 앞쪽을 밝게 해 주세요';
+  if(light>225)return'너무 밝아요. 빛을 조금 가려 주세요';
+  if(size<.35)return'너무 멀어요. 화면을 가까이 대 주세요';
+  // 깊이는 카메라에 가까울수록 작다. 턱이 멀면 고개를 숙인 것이다. 환자가 움직이기 어려우니 화면을 옮기게 한다
+  if(tilt>25)return'고개가 낮아요. 화면을 조금 내려 주세요';
+  if(tilt<-25)return'고개가 높아요. 화면을 조금 올려 주세요';
+  if(Math.abs(side)>20)return`고개가 ${side<0?'오른쪽':'왼쪽'}으로 돌아갔어요. 화면을 얼굴 앞으로 옮겨 주세요`;
   return'';
 };
-// 실패하면 화면에 보여줄 글을 돌려주고, 되면 빈 글을 돌려준다. each({t,f})는 화면마다 불린다
+// 실패하면 화면에 보여줄 글을 돌려주고, 되면 빈 글을 돌려준다. each({t,f,hint})는 화면마다 불린다
 export const openCamera=async(cv,each)=>{
   try{
     if(!navigator.mediaDevices)throw{name:'NoCamera'};
@@ -31,7 +34,7 @@ export const openCamera=async(cv,each)=>{
     console.error(e);if(cam.srcObject)cam.srcObject.getTracks().forEach(t=>t.stop());
     return WHY[e&&e.name]||'준비하지 못했습니다. 인터넷을 확인하고 다시 누르세요.';
   }
-  const g=cv.getContext('2d'),tip=document.createElement('div'),dot=document.createElement('canvas'),k=dot.getContext('2d',{willReadFrequently:true});let next=0;
+  const g=cv.getContext('2d'),tip=document.createElement('div'),dot=document.createElement('canvas'),k=dot.getContext('2d',{willReadFrequently:true});let next=0,was='',hint='';
   dot.width=dot.height=8;tip.style.cssText='position:absolute;left:0;right:0;top:0;padding:10px;text-align:center;font-weight:800;font-size:22px;background:#fff;color:#c8102e';cv.after(tip);
   const loop=()=>{
     requestAnimationFrame(loop);
@@ -45,9 +48,11 @@ export const openCamera=async(cv,each)=>{
     if(t>next){
       next=t+400;let light=0;
       if(p){const x=p.map(q=>q.x*w),y=p.map(q=>q.y*h),l=Math.min(...x),u=Math.min(...y);k.drawImage(cam,l,u,Math.max(...x)-l,Math.max(...y)-u,0,0,8,8);const d=k.getImageData(0,0,8,8).data;for(let i=0;i<256;i+=4)light+=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/64}
-      tip.textContent=advice(p,w,h,light);tip.hidden=!tip.textContent;
+      // 잠깐 스친 것은 알리지 않도록 두 번 이어질 때만 바꾼다
+      const a=advice(p,w,h,light);if(a===was)hint=a;was=a;
+      tip.textContent=hint;tip.hidden=!hint;
     }
-    each({t,f:p?measure(p,w,h):null});
+    each({t,f:p?measure(p,w,h):null,hint});
   };
   loop();return'';
 };

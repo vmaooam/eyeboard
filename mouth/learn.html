@@ -43,7 +43,16 @@ try{who=localStorage['mouth-who']||'test'}catch{}
 const msg=t=>{$('msg').textContent=t||''};
 const words=()=>Object.keys(box.data),ready=()=>words().filter(w=>box.data[w].length>=3);
 
-let bag=null;
+let bag=null,hint='',lax=false;
+// 자세와 밝기가 맞을 때까지 소리로 알리며 기다린다. 10초 안에 못 맞추면 그대로 하고, 한 번 맞출 때까지는 다시 기다리지 않는다
+const settle=async()=>{
+  const end=Date.now()+10000;let told='';if(!hint)lax=false;
+  while(hint&&!lax){
+    if(Date.now()>end){lax=true;break}
+    $('cue').hidden=false;$('cue').className='';$('cue').textContent='자세 맞추는 중';
+    if(hint!==told){told=hint;await say(hint)}await sleep(300);
+  }
+};
 // 한 번 말하기를 읽는다: 가만히 있는 1초, 말하는 6초
 const read=async t=>{
   $('cue').hidden=false;$('cue').className='';$('cue').textContent=(t?t+' · ':'')+'준비';
@@ -76,7 +85,7 @@ const PAGE={
       while(n<10&&!stop){
         // 가장 적게 녹화한 단어부터. 같은 단어가 이어지지 않게 한다
         const l=words().filter(w=>w!==prev||words().length===1).sort((a,b)=>box.data[a].length-box.data[b].length||Math.random()-.5),w=l[0];if(!w)break;
-        msg(`${n+1}번째: ${w}`);$('cue').hidden=false;$('cue').className='';$('cue').textContent=w;await say(w);
+        await settle();msg(`${n+1}번째: ${w}`);$('cue').hidden=false;$('cue').className='';$('cue').textContent=w;await say(w);
         const r=await read(w);
         if(r.why){msg(r.why);await sleep(1800);if(++fail>=4){msg(r.why+' 여러 번 안 읽혀서 멈췄습니다. 자리와 밝기를 바꾸고 다시 해보세요.');return}continue}
         fail=0;lastWord=w;box.data[w]=[...box.data[w],{...r,day:today()}].slice(-KEEP);if(!save())return;n++;prev=w;
@@ -102,7 +111,7 @@ const PAGE={
       let n=0,ok=0,top3=0,miss=0;const mix={};
       for(const x of list.slice(0,20)){
         if(stop)break;
-        msg(`${n+1}/20 · 맞음 ${ok}`);$('cue').hidden=false;$('cue').className='';$('cue').textContent=x;await say(x);let r=await read(x);
+        await settle();msg(`${n+1}/20 · 맞음 ${ok}`);$('cue').hidden=false;$('cue').className='';$('cue').textContent=x;await say(x);let r=await read(x);
         if(r.why){msg(r.why+' 한 번만 더 해볼게요.');await sleep(1500);r=await read(x)}
         n++;if(r.why){miss++;continue}
         const l=rank(r,data);if(l[0].word===x)ok++;else mix[x+' → '+l[0].word]=(mix[x+' → '+l[0].word]||0)+1;if(l.slice(0,3).some(q=>q.word===x))top3++;
@@ -127,7 +136,7 @@ const PAGE={
       const more=!guess.none&&words().length>guess.l.length,x=el('button',more?'다 아니에요':'여기에도 없어요');
       x.onclick=()=>{if(more){guess.none=true;msg('무슨 말이었나요? 고르면 배웁니다.')}else{guess=null;msg('다시 말하거나 그림판을 써 주세요.')}show()};b.append(x);
     }
-    g.onclick=()=>{guess=null;run(async()=>{msg('');const r=await read('');if(r.why){msg(r.why);return}const l=rank(r,Object.fromEntries(w.map(x=>[x,box.data[x]])));if(l[0].d>limit(box.data[l[0].word])){msg('배운 말과 많이 달라요. 다시 말하거나 그림판을 써 주세요.');return}guess={r,l:l.slice(0,3)};msg('이 말인가요?')})};
+    g.onclick=()=>{guess=null;run(async()=>{msg('');await settle();const r=await read('');if(r.why){msg(r.why);return}const l=rank(r,Object.fromEntries(w.map(x=>[x,box.data[x]])));if(l[0].d>limit(box.data[l[0].word])){msg('배운 말과 많이 달라요. 다시 말하거나 그림판을 써 주세요.');return}guess={r,l:l.slice(0,3)};msg('이 말인가요?')})};
   }
 };
 let guess=null,lastWord='';
@@ -141,7 +150,7 @@ $('nav').onclick=e=>{const t=e.target.dataset.t;if(!t||busy)return;tab=t;guess=n
 $('who').onchange=()=>{who=$('who').value;try{localStorage['mouth-who']=who}catch{}box=load();guess=null;lastWord='';sure='';msg('');show()};
 $('on').onclick=async()=>{
   $('on').disabled=true;msg('준비 중입니다. 처음에는 14MB쯤 받아서 1분 정도 걸릴 수 있습니다.');
-  const why=await openCamera($('draw'),x=>{if(bag)bag.push(x)});msg(why||'입술에 선이 따라다니면 준비된 것입니다.');$('on').disabled=false;if(!why){on=true;$('on').hidden=true}
+  const why=await openCamera($('draw'),x=>{hint=x.hint||'';if(bag)bag.push(x)});msg(why||'입술에 선이 따라다니면 준비된 것입니다.');$('on').disabled=false;if(!why){on=true;$('on').hidden=true}
 };
 box=load();show();
 </script></body></html>
