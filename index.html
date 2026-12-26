@@ -66,7 +66,7 @@ header .go{font-weight:800;font-size:22px;min-height:64px;padding:8px 22px}#toLi
 <header><h1 id="ttl">무엇이 필요하세요?</h1>
 <button id="toMemo" class="go">글씨 쓰기</button><button id="toType" class="go">글자판</button><button id="undo" class="go" hidden>한 번 지우기</button><button id="wipe" class="go" hidden>모두 지우기</button><button id="toLip" class="go" hidden>입모양</button><button id="home" class="go" hidden>처음으로</button><button id="toOpt" class="go">설정</button></header>
 <main><div id="quick"></div><div id="grid"></div><section id="say" hidden><span id="pic" style="display:contents"></span><strong id="msg" aria-live="polite"></strong><p id="note"></p><div><button id="ok">맞아요</button><button id="again">다시 듣기</button><button id="no">아니에요</button></div></section><section id="memo" hidden><canvas id="pad"></canvas></section><section id="type" hidden><div id="out" aria-live="polite"></div><div id="hint"></div><div id="keys"></div></section><section id="ch" hidden></section><section id="opt" hidden></section></main>
-<small id="tip">그림을 누르면 소리로 말해줍니다. 숨쉬기 힘들어 보이거나 입술이 파래지면 화면을 쓰지 말고 바로 의료진이나 119를 부르세요. (아이보드 12월 26일 2번)</small>
+<small id="tip">그림을 누르면 소리로 말해줍니다. 숨쉬기 힘들어 보이거나 입술이 파래지면 화면을 쓰지 말고 바로 의료진이나 119를 부르세요. (아이보드 12월 26일 3번)</small>
 <div id="paper"></div>
 <script>{
 const $=i=>document.getElementById(i),K='#1b1613',R='#d3122f',W='#fff',S='#f6c9a4',B='#2f6fd0';
@@ -326,8 +326,8 @@ const paper=()=>{
   const w=Math.ceil(Math.sqrt(all.length*1.5));
   $('paper').innerHTML=`<section><p>하나씩 짚으며 읽어 드리고, 맞다는 신호를 기다리세요. 정한 신호: 네 ____________  아니요 ____________</p><div class="g" style="flex:none;height:30mm;margin-bottom:3mm;grid-template-columns:repeat(3,1fr);font-size:26pt">${cell('◯ 네','','#9fdc9a')+cell('✕ 아니요','','#fff')+cell('? 모르겠어요','','#fff')}</div><div class="g" style="grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,minmax(0,1fr));font-size:18pt">${V.map(x=>cell(x.n,x.i,x.c)).join('')}</div></section><section><div class="g" style="grid-template-columns:repeat(${w},1fr);grid-auto-rows:minmax(0,1fr);font-size:11pt">${all.join('')}</div></section>`;
 };
-// 리모컨 연습: 화면의 빨간 버튼을 따라 누른다. 앱에서는 뒤로 버튼을 기기가 먼저 받으므로 뺀다
-const DRILL=[['ArrowDown','아래 버튼'],['ArrowUp','위 버튼'],['ArrowRight','오른쪽 버튼'],['ArrowLeft','왼쪽 버튼'],['Enter','가운데 확인 버튼'],...(self.Native?[]:[['Back','뒤로 버튼']])],PADS={ArrowUp:'M50 12l9 12H41z',ArrowDown:'M50 72l9-12H41z',ArrowLeft:'M20 42l12-9v18z',ArrowRight:'M80 42l-12-9v18z'};
+// 리모컨 연습: 화면의 빨간 버튼을 따라 누른다. 앱과 안드로이드 브라우저에서는 뒤로 버튼을 기기가 먼저 받으므로 뺀다
+const DRILL=[['ArrowDown','아래 버튼'],['ArrowUp','위 버튼'],['ArrowRight','오른쪽 버튼'],['ArrowLeft','왼쪽 버튼'],['Enter','가운데 확인 버튼'],...(self.Native||/Android/.test(navigator.userAgent)?[]:[['Back','뒤로 버튼']])],PADS={ArrowUp:'M50 12l9 12H41z',ArrowDown:'M50 72l9-12H41z',ArrowLeft:'M20 42l12-9v18z',ArrowRight:'M80 42l-12-9v18z'};
 const practice=(word)=>{
   const o=$('opt'),end=drill>=DRILL.length,k=end?'':DRILL[drill][0],on=x=>x===k?R:'#d9d2ca';
   $('ttl').textContent=end?'리모컨 연습 끝':`리모컨 연습 ${drill+1}/${DRILL.length}`;
